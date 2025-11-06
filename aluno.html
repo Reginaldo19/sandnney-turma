@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aluno • Painel Mobile</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --azul: #4361ee;
+      --azul-escuro: #3a56d4;
+      --verde: #00b4d8;
+      --branco: #FFFFFF;
+      --cinza-claro: #F8F9FA;
+      --cinza-escuro: #333333;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, Arial;
+      background: linear-gradient(135deg, var(--azul) 0%, var(--verde) 100%);
+      min-height: 100vh;
+      color: var(--cinza-escuro);
+    }
+
+    .app-container {
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--branco);
+      padding: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--azul-escuro);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--azul);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--branco);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--cinza-escuro);
+      font-size: 0.7rem;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .nav-item.active {
+      background: var(--azul);
+      color: white;
+    }
+
+    .nav-item i {
+      font-size: 1.2rem;
+    }
+
+    /* Content */
+    .content {
+      padding: 15px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--branco);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: none;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--azul-escuro);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: var(--azul);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--branco);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--verde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      color: white;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--azul-escuro);
+      margin: 5px 0;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--cinza-escuro);
+      opacity: 0.8;
+    }
+
+    /* List Items */
+    .list-item {
+      background: var(--branco);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--azul);
+    }
+
+    .list-item-content {
+      flex: 1;
+    }
+
+    .list-item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .list-item-subtitle {
+      font-size: 0.75rem;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    .list-item-badge {
+      background: var(--verde);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* Disciplina Card */
+    .disciplina-card {
+      background: var(--branco);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--azul);
+      transition: all 0.3s ease;
+    }
+
+    .disciplina-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .disciplina-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .disciplina-nome {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--azul-escuro);
+    }
+
+    .disciplina-media {
+      background: var(--azul);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .professor-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--cinza-claro);
+    }
+
+    .professor-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--verde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .professor-details {
+      flex: 1;
+    }
+
+    .professor-nome {
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--cinza-escuro);
+    }
+
+    .professor-email {
+      font-size: 0.7rem;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    /* Notas Grid */
+    .notas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nota-item {
+      background: var(--cinza-claro);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .nota-tipo {
+      font-size: 0.6rem;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .nota-valor {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--azul-escuro);
+    }
+
+    /* Progress Bar */
+    .progress {
+      height: 6px;
+      background: var(--cinza-claro);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--azul);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .badge-warning {
+      background: #ffc107;
+      color: black;
+    }
+
+    .badge-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .badge-primary {
+      background: var(--azul);
+      color: white;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    .loading i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--azul);
+    }
+
+    /* Status */
+    .status-aprovado {
+      color: #28a745;
+      font-weight: 600;
+    }
+
+    .status-recuperacao {
+      color: #ffc107;
+      font-weight: 600;
+    }
+
+    .status-reprovado {
+      color: #dc3545;
+      font-weight: 600;
+    }
+
+    /* Horário */
+    .horario-aula {
+      background: var(--branco);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--verde);
+    }
+
+    .horario-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .horario-disciplina {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .horario-tempo {
+      font-size: 0.8rem;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    .horario-professor {
+      font-size: 0.75rem;
+      color: var(--cinza-escuro);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-user-graduate"></i>
+          Aluno
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Dashboard Screen -->
+      <div id="screen-dashboard" class="screen active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-value" id="stat-disciplinas">0</div>
+            <div class="stat-label">Disciplinas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-value" id="stat-media-geral">0.0</div>
+            <div class="stat-label">Média Geral</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-value" id="stat-aprovadas">0</div>
+            <div class="stat-label">Aprovadas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value" id="stat-faltas">0</div>
+            <div class="stat-label">Faltas</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-trophy"></i>
+            Meu Desempenho
+          </div>
+          <div id="status-geral">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando desempenho...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-bar"></i>
+            Gráfico de Notas
+          </div>
+          <canvas id="grafico-notas" height="200"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-clock"></i>
+            Próximas Aulas
+          </div>
+          <div id="proximas-aulas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando aulas...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disciplinas Screen -->
+      <div id="screen-disciplinas" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-book"></i>
+            Minhas Disciplinas
+          </div>
+          <div class="card-title" style="font-size: 0.9rem; color: var(--cinza-escuro); margin-top: -10px;">
+            <i class="fas fa-info-circle"></i>
+            Clique em uma disciplina para ver detalhes e professor
+          </div>
+          <div id="lista-disciplinas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando disciplinas...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas Screen -->
+      <div id="screen-notas" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Boletim Detalhado
+          </div>
+          <div id="boletim-completo">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando boletim...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horário Screen -->
+      <div id="screen-horario" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-calendar-alt"></i>
+            Meu Horário
+          </div>
+          <div id="horario-aulas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando horário...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <a href="#" class="nav-item active" data-screen="dashboard">
+        <i class="fas fa-home"></i>
+        <span>Início</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="disciplinas">
+        <i class="fas fa-book"></i>
+        <span>Disciplinas</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="notas">
+        <i class="fas fa-chart-line"></i>
+        <span>Notas</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="horario">
+        <i class="fas fa-clock"></i>
+        <span>Horário</span>
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyDvbWJtQYVi4EFqTfKyZcvierT06J3fAQg",
+  authDomain: "turma-do-sandnney.firebaseapp.com",
+  projectId: "turma-do-sandnney",
+  storageBucket: "turma-do-sandnney.firebasestorage.app",
+  messagingSenderId: "556514649835",
+  appId: "1:556514649835:web:9d6e27e45b274cc2a540ae"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Verificação de autenticação
+    let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (!currentUser || currentUser.tipo !== 'alunos') {
+      window.location.href = 'index.html';
+    }
+
+    // Variáveis globais
+    let alunoData = null;
+    let allDisciplinas = {};
+    let allProfessores = {};
+    let allNotas = {};
+    let allFaltas = {};
+    let allTurmas = {};
+    let allEventos = {};
+    let graficoNotas = null;
+
+    // Navegação
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Atualizar navegação
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        item.classList.add('active');
+        
+        // Mostrar tela correspondente
+        const screenName = item.dataset.screen;
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+        document.getElementById(`screen-${screenName}`).classList.add('active');
+
+        // Atualizar dados específicos da tela
+        if (screenName === 'disciplinas') {
+          renderDisciplinas();
+        } else if (screenName === 'notas') {
+          renderBoletimCompleto();
+        } else if (screenName === 'horario') {
+          renderHorarioAulas();
+        }
+      });
+    });
+
+    // Carregar dados do aluno
+    async function loadAlunoData() {
+      try {
+        const alunosRef = ref(db, 'alunos');
+        const alunosSnap = await get(alunosRef);
+        
+        if (alunosSnap.exists()) {
+          const alunos = alunosSnap.val();
+          let alunoEncontrado = null;
+          
+          // Encontrar aluno pelo email
+          for (const [alunoId, aluno] of Object.entries(alunos)) {
+            if (aluno.email === currentUser.email) {
+              alunoEncontrado = { id: alunoId, ...aluno };
+              break;
+            }
+          }
+          
+          if (alunoEncontrado) {
+            alunoData = alunoEncontrado;
+            updateAlunoUI();
+            startFirebaseListeners();
+          } else {
+            showError('Aluno não encontrado');
+          }
+        } else {
+          showError('Nenhum aluno cadastrado');
+        }
+      } catch (error) {
+        showError('Erro ao carregar dados');
+      }
+    }
+
+    function updateAlunoUI() {
+      if (alunoData && alunoData.nome) {
+        const iniciais = alunoData.nome.split(' ').map(n => n[0]).join('').toUpperCase();
+        document.getElementById('user-avatar').innerHTML = iniciais.substring(0, 2);
+      }
+    }
+
+    function startFirebaseListeners() {
+      onValue(ref(db, 'disciplinas'), snap => {
+        allDisciplinas = snap.val() || {};
+        updateDashboard();
+        renderDisciplinas();
+      });
+
+      onValue(ref(db, 'professores'), snap => {
+        allProfessores = snap.val() || {};
+        updateDashboard();
+        renderDisciplinas();
+      });
+      
+      onValue(ref(db, 'notas'), snap => {
+        allNotas = snap.val() || {};
+        updateDashboard();
+        renderBoletimCompleto();
+      });
+
+      onValue(ref(db, 'faltas'), snap => {
+        allFaltas = snap.val() || {};
+        updateDashboard();
+      });
+
+      onValue(ref(db, 'turmas'), snap => {
+        allTurmas = snap.val() || {};
+        updateDashboard();
+      });
+
+      onValue(ref(db, 'eventos'), snap => {
+        allEventos = snap.val() || {};
+        updateDashboard();
+        renderHorarioAulas();
+      });
+    }
+
+    function updateDashboard() {
+      if (!alunoData) return;
+
+      // Estatísticas
+      const disciplinasCount = Object.keys(allDisciplinas).length;
+      const mediaGeral = calcularMediaGeral();
+      const aprovadasCount = calcularDisciplinasAprovadas();
+      const faltasCount = calcularTotalFaltas();
+
+      document.getElementById('stat-disciplinas').textContent = disciplinasCount;
+      document.getElementById('stat-media-geral').textContent = mediaGeral.toFixed(1);
+      document.getElementById('stat-aprovadas').textContent = aprovadasCount;
+      document.getElementById('stat-faltas').textContent = faltasCount;
+
+      // Atualizar componentes específicos apenas se a tela estiver ativa
+      if (document.getElementById('screen-dashboard').classList.contains('active')) {
+        renderStatusGeral();
+        renderGraficoNotas();
+        renderProximasAulas();
+      }
+    }
+
+    function calcularMediaGeral() {
+      if (!allNotas || !alunoData) return 0;
+
+      let somaTotal = 0;
+      let countTotal = 0;
+      const disciplinasProcessadas = new Set();
+
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.alunoId === alunoData.id) {
+          const valor = parseFloat(nota.valor);
+          if (!isNaN(valor)) {
+            somaTotal += valor;
+            if (!disciplinasProcessadas.has(nota.disciplinaId)) {
+              countTotal++;
+              disciplinasProcessadas.add(nota.disciplinaId);
+            }
+          }
+        }
+      });
+
+      return countTotal > 0 ? somaTotal / countTotal : 0;
+    }
+
+    function calcularDisciplinasAprovadas() {
+      if (!allNotas || !alunoData) return 0;
+
+      const mediasDisciplinas = {};
+      
+      // Calcular média por disciplina
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.alunoId === alunoData.id) {
+          const valor = parseFloat(nota.valor);
+          if (!isNaN(valor)) {
+            if (!mediasDisciplinas[nota.disciplinaId]) {
+              mediasDisciplinas[nota.disciplinaId] = { soma: 0, count: 0 };
+            }
+            mediasDisciplinas[nota.disciplinaId].soma += valor;
+            mediasDisciplinas[nota.disciplinaId].count++;
+          }
+        }
+      });
+
+      // Contar disciplinas aprovadas (média >= 10)
+      let aprovadas = 0;
+      Object.values(mediasDisciplinas).forEach(disciplina => {
+        const media = disciplina.soma / disciplina.count;
+        if (media >= 10) {
+          aprovadas++;
+        }
+      });
+
+      return aprovadas;
+    }
+
+    function calcularTotalFaltas() {
+      if (!allFaltas || !alunoData) return 0;
+
+      let totalFaltas = 0;
+      Object.values(allFaltas).forEach(falta => {
+        if (falta && falta.alunoId === alunoData.id) {
+          totalFaltas++;
+        }
+      });
+
+      return totalFaltas;
+    }
+
+    function renderStatusGeral() {
+      const container = document.getElementById('status-geral');
+      if (!container) return;
+
+      const mediaGeral = calcularMediaGeral();
+      let status, statusClass, statusIcon;
+
+      if (mediaGeral >= 14) {
+        status = 'Excelente';
+        statusClass = 'status-aprovado';
+        statusIcon = 'fas fa-star';
+      } else if (mediaGeral >= 10) {
+        status = 'Bom';
+        statusClass = 'status-aprovado';
+        statusIcon = 'fas fa-check-circle';
+      } else if (mediaGeral >= 7) {
+        status = 'Recuperação';
+        statusClass = 'status-recuperacao';
+        statusIcon = 'fas fa-exclamation-triangle';
+      } else {
+        status = 'Precisa Melhorar';
+        statusClass = 'status-reprovado';
+        statusIcon = 'fas fa-times-circle';
+      }
+
+      container.innerHTML = `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">Seu desempenho está <span class="${statusClass}">${status}</span></div>
+            <div class="list-item-subtitle">Média geral: ${mediaGeral.toFixed(1)}</div>
+            <div class="progress">
+              <div class="progress-bar" style="width: ${(mediaGeral / 20) * 100}%"></div>
+            </div>
+          </div>
+          <i class="${statusIcon} ${statusClass}" style="font-size: 1.5rem;"></i>
+        </div>
+      `;
+    }
+
+    function renderGraficoNotas() {
+      const ctx = document.getElementById('grafico-notas');
+      if (!ctx) return;
+      
+      if (graficoNotas) {
+        graficoNotas.destroy();
+      }
+
+      if (!allNotas || !alunoData) {
+        return;
+      }
+
+      const notasPorDisciplina = {};
+      
+      // Agrupar notas por disciplina
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.alunoId === alunoData.id) {
+          const valor = parseFloat(nota.valor);
+          if (!isNaN(valor)) {
+            if (!notasPorDisciplina[nota.disciplinaId]) {
+              notasPorDisciplina[nota.disciplinaId] = [];
+            }
+            notasPorDisciplina[nota.disciplinaId].push(valor);
+          }
+        }
+      });
+
+      const labels = [];
+      const data = [];
+
+      Object.entries(notasPorDisciplina).forEach(([disciplinaId, notas]) => {
+        const disciplina = allDisciplinas[disciplinaId];
+        if (disciplina) {
+          const media = notas.reduce((a, b) => a + b, 0) / notas.length;
+          labels.push(disciplina.nome);
+          data.push(media);
+        }
+      });
+
+      if (labels.length === 0) {
+        return;
+      }
+
+      graficoNotas = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Média por Disciplina',
+            data: data,
+            backgroundColor: '#4361ee',
+            borderColor: '#3a56d4',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 20
+            }
+          }
+        }
+      });
+    }
+
+    function renderProximasAulas() {
+      const container = document.getElementById('proximas-aulas');
+      if (!container) return;
+
+      const hoje = new Date();
+      const aulas = [];
+
+      if (allEventos) {
+        Object.values(allEventos).forEach(evento => {
+          if (evento && evento.tipo === 'aula' && new Date(evento.data) >= hoje) {
+            aulas.push(evento);
+          }
+        });
+      }
+
+      aulas.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+      if (aulas.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-calendar-times"></i><div>Nenhuma aula futura</div></div>';
+        return;
+      }
+
+      container.innerHTML = aulas.slice(0, 3).map(aula => {
+        const disciplina = allDisciplinas[aula.disciplinaId];
+        const professor = allProfessores[aula.professorId];
+        
+        return `
+          <div class="horario-aula">
+            <div class="horario-info">
+              <div class="horario-disciplina">${disciplina?.nome || 'Aula'}</div>
+              <div class="horario-tempo">${new Date(aula.data).toLocaleDateString('pt-BR')}</div>
+            </div>
+            <div class="horario-professor">
+              <i class="fas fa-chalkboard-teacher"></i>
+              ${professor?.nome || 'Professor'} • ${aula.horario || ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDisciplinas() {
+      const container = document.getElementById('lista-disciplinas');
+      if (!container) return;
+
+      if (Object.keys(allDisciplinas).length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-book"></i><div>Nenhuma disciplina cadastrada</div></div>';
+        return;
+      }
+
+      let html = '';
+      
+      Object.entries(allDisciplinas).forEach(([disciplinaId, disciplina]) => {
+        const professor = encontrarProfessorDaDisciplina(disciplinaId);
+        const notas = buscarNotasDisciplina(disciplinaId);
+        const media = calcularMediaDisciplina(notas);
+        const status = media >= 10 ? 'Aprovado' : media >= 7 ? 'Recuperação' : 'Reprovado';
+        const statusClass = media >= 10 ? 'badge-success' : media >= 7 ? 'badge-warning' : 'badge-danger';
+
+        html += `
+          <div class="disciplina-card" onclick="mostrarDetalhesDisciplina('${disciplinaId}')">
+            <div class="disciplina-header">
+              <div class="disciplina-nome">${disciplina.nome}</div>
+              <div class="disciplina-media ${statusClass}">${media > 0 ? media.toFixed(1) : '-'}</div>
+            </div>
+            
+            ${professor ? `
+              <div class="professor-info">
+                <div class="professor-avatar">
+                  ${professor.nome.split(' ').map(n => n[0]).join('').substring(0, 2)}
+                </div>
+                <div class="professor-details">
+                  <div class="professor-nome">${professor.nome}</div>
+                  <div class="professor-email">${professor.email || ''}</div>
+                </div>
+                <span class="badge ${statusClass}">${status}</span>
+              </div>
+            ` : `
+              <div class="professor-info">
+                <div class="professor-avatar">
+                  <i class="fas fa-user-slash"></i>
+                </div>
+                <div class="professor-details">
+                  <div class="professor-nome">Professor não atribuído</div>
+                </div>
+                <span class="badge badge-secondary">Sem professor</span>
+              </div>
+            `}
+
+            ${notas.length > 0 ? `
+              <div class="notas-grid">
+                ${notas.slice(0, 3).map(nota => `
+                  <div class="nota-item">
+                    <div class="nota-tipo">${nota.tipo}</div>
+                    <div class="nota-valor">${nota.valor}</div>
+                  </div>
+                `).join('')}
+                ${notas.length > 3 ? `
+                  <div class="nota-item">
+                    <div class="nota-tipo">+${notas.length - 3}</div>
+                    <div class="nota-valor">...</div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div style="text-align: center; padding: 10px; color: var(--cinza-escuro); opacity: 0.7;">
+                <i class="fas fa-clipboard-list"></i>
+                <div style="font-size: 0.8rem; margin-top: 5px;">Nenhuma nota lançada</div>
+              </div>
+            `}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function encontrarProfessorDaDisciplina(disciplinaId) {
+      for (const [professorId, professor] of Object.entries(allProfessores)) {
+        if (professor.disciplinas && professor.disciplinas[disciplinaId]) {
+          return { id: professorId, ...professor };
+        }
+      }
+      return null;
+    }
+
+    function buscarNotasDisciplina(disciplinaId) {
+      if (!allNotas || !alunoData) return [];
+      
+      const notas = [];
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.alunoId === alunoData.id && nota.disciplinaId === disciplinaId) {
+          notas.push(nota);
+        }
+      });
+      return notas;
+    }
+
+    function calcularMediaDisciplina(notas) {
+      if (notas.length === 0) return 0;
+      
+      const soma = notas.reduce((total, nota) => total + parseFloat(nota.valor), 0);
+      return soma / notas.length;
+    }
+
+    function renderBoletimCompleto() {
+      const container = document.getElementById('boletim-completo');
+      if (!container) return;
+
+      if (Object.keys(allDisciplinas).length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-clipboard-list"></i><div>Nenhum dado disponível</div></div>';
+        return;
+      }
+
+      let html = '';
+      let temNotas = false;
+
+      Object.entries(allDisciplinas).forEach(([disciplinaId, disciplina]) => {
+        const professor = encontrarProfessorDaDisciplina(disciplinaId);
+        const notas = buscarNotasDisciplina(disciplinaId);
+        
+        if (notas.length > 0) {
+          temNotas = true;
+          const media = calcularMediaDisciplina(notas);
+          const status = media >= 10 ? 'Aprovado' : media >= 7 ? 'Recuperação' : 'Reprovado';
+          const statusClass = media >= 10 ? 'status-aprovado' : media >= 7 ? 'status-recuperacao' : 'status-reprovado';
+
+          html += `
+            <div class="disciplina-card">
+              <div class="disciplina-header">
+                <div class="disciplina-nome">${disciplina.nome}</div>
+                <div class="disciplina-media ${statusClass.replace('status-', 'badge-')}">${media.toFixed(1)}</div>
+              </div>
+              
+              ${professor ? `
+                <div class="professor-info">
+                  <div class="professor-avatar">
+                    ${professor.nome.split(' ').map(n => n[0]).join('').substring(0, 2)}
+                  </div>
+                  <div class="professor-details">
+                    <div class="professor-nome">${professor.nome}</div>
+                  </div>
+                  <span class="${statusClass}">${status}</span>
+                </div>
+              ` : ''}
+
+              <div class="notas-grid" style="grid-template-columns: repeat(4, 1fr); margin-top: 15px;">
+                ${notas.map(nota => `
+                  <div class="nota-item">
+                    <div class="nota-tipo">${nota.tipo}</div>
+                    <div class="nota-valor">${nota.valor}</div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="progress" style="margin-top: 10px;">
+                <div class="progress-bar" style="width: ${(media / 20) * 100}%"></div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      if (!temNotas) {
+        html = `
+          <div style="text-align: center; padding: 40px 20px; color: var(--cinza-escuro); opacity: 0.7;">
+            <i class="fas fa-clipboard-list fa-3x"></i>
+            <div style="margin-top: 15px; font-size: 1rem;">Nenhuma nota lançada ainda</div>
+            <div style="font-size: 0.8rem; margin-top: 5px;">Aguarde as avaliações</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderHorarioAulas() {
+      const container = document.getElementById('horario-aulas');
+      if (!container) return;
+
+      const hoje = new Date();
+      const aulasDaSemana = [];
+
+      if (allEventos) {
+        Object.values(allEventos).forEach(evento => {
+          if (evento && evento.tipo === 'aula') {
+            const dataAula = new Date(evento.data);
+            const diffDias = Math.ceil((dataAula - hoje) / (1000 * 60 * 60 * 24));
+            
+            if (diffDias >= 0 && diffDias < 7) { // Próximos 7 dias
+              aulasDaSemana.push(evento);
+            }
+          }
+        });
+      }
+
+      aulasDaSemana.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+      if (aulasDaSemana.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-calendar-times"></i><div>Nenhuma aula esta semana</div></div>';
+        return;
+      }
+
+      let html = '';
+      let diaAtual = '';
+
+      aulasDaSemana.forEach(aula => {
+        const data = new Date(aula.data);
+        const diaSemana = data.toLocaleDateString('pt-BR', { weekday: 'long' });
+        const dataFormatada = data.toLocaleDateString('pt-BR');
+        
+        const disciplina = allDisciplinas[aula.disciplinaId];
+        const professor = allProfessores[aula.professorId];
+
+        if (dataFormatada !== diaAtual) {
+          html += `
+            <div style="font-weight: 600; color: var(--azul-escuro); margin: 15px 0 8px 0; padding-bottom: 5px; border-bottom: 2px solid var(--azul);">
+              <i class="fas fa-calendar-day"></i>
+              ${diaSemana} - ${dataFormatada}
+            </div>
+          `;
+          diaAtual = dataFormatada;
+        }
+
+        html += `
+          <div class="horario-aula">
+            <div class="horario-info">
+              <div class="horario-disciplina">${disciplina?.nome || 'Aula'}</div>
+              <div class="horario-tempo">${aula.horario || ''}</div>
+            </div>
+            <div class="horario-professor">
+              <i class="fas fa-chalkboard-teacher"></i>
+              ${professor?.nome || 'Professor'} • ${aula.sala || 'Sala não definida'}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Função para mostrar detalhes da disciplina
+    window.mostrarDetalhesDisciplina = function(disciplinaId) {
+      const disciplina = allDisciplinas[disciplinaId];
+      const professor = encontrarProfessorDaDisciplina(disciplinaId);
+      const notas = buscarNotasDisciplina(disciplinaId);
+      const media = calcularMediaDisciplina(notas);
+      const faltas = calcularFaltasDisciplina(disciplinaId);
+
+      let detalhesHTML = `
+        <div style="text-align: left;">
+          <h5 style="color: var(--azul-escuro); margin-bottom: 15px;">${disciplina.nome}</h5>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+            <div style="background: var(--cinza-claro); padding: 10px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 0.8rem; color: var(--cinza-escuro);">Média</div>
+              <div style="font-size: 1.2rem; font-weight: 700; color: var(--azul-escuro);">${media > 0 ? media.toFixed(1) : '-'}</div>
+            </div>
+            <div style="background: var(--cinza-claro); padding: 10px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 0.8rem; color: var(--cinza-escuro);">Faltas</div>
+              <div style="font-size: 1.2rem; font-weight: 700; color: var(--azul-escuro);">${faltas}</div>
+            </div>
+          </div>
+      `;
+
+      if (professor) {
+        detalhesHTML += `
+          <div style="background: var(--cinza-claro); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            <div style="font-weight: 600; margin-bottom: 5px; color: var(--azul-escuro);">
+              <i class="fas fa-chalkboard-teacher"></i> Professor
+            </div>
+            <div>${professor.nome}</div>
+            <div style="font-size: 0.8rem; color: var(--cinza-escuro);">${professor.email || ''}</div>
+            ${professor.telefone ? `<div style="font-size: 0.8rem; color: var(--cinza-escuro);">${professor.telefone}</div>` : ''}
+          </div>
+        `;
+      }
+
+      if (notas.length > 0) {
+        detalhesHTML += `
+          <div>
+            <div style="font-weight: 600; margin-bottom: 10px; color: var(--azul-escuro);">
+              <i class="fas fa-list"></i> Notas
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+              ${notas.map(nota => `
+                <div style="background: white; padding: 8px; border-radius: 6px; text-align: center; border: 1px solid var(--cinza-claro);">
+                  <div style="font-size: 0.7rem; color: var(--cinza-escuro);">${nota.tipo}</div>
+                  <div style="font-weight: 700; color: var(--azul-escuro);">${nota.valor}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        detalhesHTML += `
+          <div style="text-align: center; padding: 20px; color: var(--cinza-escuro); opacity: 0.7;">
+            <i class="fas fa-clipboard-list fa-2x"></i>
+            <div style="margin-top: 10px;">Nenhuma nota lançada</div>
+          </div>
+        `;
+      }
+
+      detalhesHTML += `</div>`;
+
+      Swal.fire({
+        title: 'Detalhes da Disciplina',
+        html: detalhesHTML,
+        width: 400,
+        background: '#FFFFFF',
+        confirmButtonText: 'Fechar',
+        confirmButtonColor: '#4361ee'
+      });
+    };
+
+    function calcularFaltasDisciplina(disciplinaId) {
+      if (!allFaltas || !alunoData) return 0;
+
+      let faltas = 0;
+      Object.values(allFaltas).forEach(falta => {
+        if (falta && falta.alunoId === alunoData.id && falta.disciplinaId === disciplinaId) {
+          faltas++;
+        }
+      });
+      return faltas;
+    }
+
+    function showError(message) {
+      Swal.fire({
+        title: 'Atenção',
+        text: message,
+        icon: 'warning',
+        confirmButtonText: 'OK',
+        background: '#FFFFFF',
+        confirmButtonColor: '#4361ee'
+      });
+    }
+
+    // Inicialização
+    loadAlunoData();
+
+    console.log('Sistema do Aluno Mobile carregado!');
+  </script>
+</body>
+</html>

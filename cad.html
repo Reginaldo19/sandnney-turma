@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin • Gestão Escolar Completa</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilosde Cores e Sombras */
+    :root {
+      --g-a: #6a11cb;
+      --g-b: #2575fc;
+      --card-bg: #fff;
+      --body-bg: #f5f7fa;
+      --sidebar-bg: #1e293b;
+      --sidebar-text: #cbd5e1;
+      --sidebar-active: #4f46e5;
+      --radius: 14px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    body {
+      font-family: 'Poppins', system-ui, Arial;
+      background-color: var(--body-bg);
+      margin: 0;
+    }
+    
+    /* Estrutura Principal da Aplicação */
+    .app {
+        display: flex;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+    .content-area {
+        flex: 1;
+        padding: 32px;
+        box-sizing: border-box;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* Menu Lateral (Sidebar) */
+    .sidebar {
+        width: 280px;
+        background-color: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        padding: 24px 16px;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 1050;
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 24px;
+    }
+    .sidebar-brand {
+      font-weight: 600;
+      font-size: 20px;
+      color: #fff;
+    }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      transition: background-color 0.2s, color 0.2s;
+      margin-bottom: 8px;
+    }
+    .sidebar-nav a:hover, .sidebar-nav a.active {
+      background-color: var(--sidebar-active);
+      color: #fff;
+    }
+    .sidebar-nav a i {
+      font-size: 18px;
+      width: 24px;
+    }
+    .sidebar-nav a.active i {
+      color: #fff;
+    }
+
+    /* Estilos para o botão de menu e cabeçalho mobile */
+    .mobile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        background-color: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        margin: -32px -32px 32px -32px;
+    }
+    .mobile-header .btn {
+        font-size: 24px;
+        color: #333;
+    }
+    .mobile-header h5 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--sidebar-bg);
+    }
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        display: none;
+    }
+    
+    /* Layout para Telas Grandes */
+    @media (min-width: 992px) {
+        .app {
+            display: flex;
+        }
+        .sidebar {
+            position: relative;
+            transform: translateX(0);
+        }
+        .content-area {
+            margin-left: 0;
+        }
+        .mobile-header {
+            display: none;
+        }
+    }
+    
+    /* Componentes da UI */
+    .card-ui {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-weight: 600;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      background: #fff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .list-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .list-item .meta {
+      font-size: 16px;
+      color: #333;
+      font-weight: 700;
+    }
+    .list-item small {
+      display: block;
+      color: #666;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    .status-dot {
+      height: 10px;
+      width: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+    .status-dot.ativo { background-color: #198754; }
+    .status-dot.inativo { background-color: #6c757d; }
+    .muted { color: #666; font-size: 14px; }
+    
+    .log-item {
+        font-size: 0.9rem;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .dashboard-stats .col-4 {
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <i class="fa-solid fa-user-shield" style="color:#fff;font-size:24px"></i>
+        <div class="sidebar-brand">Painel de Admin</div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" data-target="home" class="active"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a>
+        <a href="#" data-target="professores"><i class="fa-solid fa-chalkboard-teacher"></i><span>Professores</span></a>
+        <a href="#" data-target="alunos"><i class="fa-solid fa-user-graduate"></i><span>Alunos</span></a>
+        <a href="#" data-target="financeiro"><i class="fa-solid fa-hand-holding-dollar"></i><span>Financeiro</span></a>
+        <a href="#" data-target="turmas"><i class="fa-solid fa-graduation-cap"></i><span>Turmas</span></a>
+        <a href="#" data-target="disciplinas"><i class="fa-solid fa-book"></i><span>Disciplinas</span></a>
+        <a href="#" data-target="config"><i class="fa-solid fa-cog"></i><span>Ajustes</span></a>
+      </nav>
+    </div>
+
+    <div class="content-area">
+      <div class="mobile-header">
+        <button id="menu-btn" class="btn"><i class="fa-solid fa-bars"></i></button>
+        <h5 id="header-title">Dashboard</h5>
+        <div></div> </div>
+      
+      <div id="screen-home" style="display:block;">
+          <div class="card-ui">
+              <div class="section-title">Visão Geral</div>
+              <div class="row text-center dashboard-stats">
+                  <div class="col-4"><h5><i class="fa fa-chalkboard-teacher text-primary"></i> <span id="countProf">0</span></h5><div class="muted">Professores</div></div>
+                  <div class="col-4"><h5><i class="fa fa-user-graduate text-primary"></i> <span id="countAlunos">0</span></h5><div class="muted">Alunos</div></div>
+                  <div class="col-4"><h5><i class="fa fa-school text-primary"></i> <span id="countTurmas">0</span></h5><div class="muted">Turmas</div></div>
+              </div>
+          </div>
+          <div class="card-ui">
+              <div class="section-title">Estatísticas de Alunos</div>
+              <canvas id="studentChart" height="150"></canvas>
+          </div>
+          <div class="card-ui">
+              <div class="section-title">Atividades Recentes</div>
+              <div id="activityLog" style="max-height: 200px; overflow-y: auto;">
+                  <div class="log-item muted">Nenhuma atividade recente.</div>
+              </div>
+          </div>
+      </div>
+
+      <div id="screen-professores" style="display:none;">
+        <div class="card-ui d-flex justify-content-between align-items-center">
+          <div><div class="section-title">Professores</div><div class="muted">Gerencie o corpo docente</div></div>
+          <button id="btnAddProf" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Novo</button>
+        </div>
+        <div class="card-ui">
+            <input type="text" id="profSearch" class="form-control" placeholder="Buscar professor por nome...">
+        </div>
+        <div id="profList"></div>
+      </div>
+
+      <div id="screen-turmas" style="display:none;">
+        <div class="card-ui d-flex justify-content-between align-items-center">
+          <div><div class="section-title">Turmas</div><div class="muted">Gerencie as turmas da escola</div></div>
+          <button id="btnAddTurma" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Nova</button>
+        </div>
+        <div id="turmaList"></div>
+      </div>
+      
+      <div id="screen-disciplinas" style="display:none;">
+        <div class="card-ui d-flex justify-content-between align-items-center">
+          <div><div class="section-title">Disciplinas</div><div class="muted">Gerencie as disciplinas da escola</div></div>
+          <button id="btnAddDisciplina" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Nova</button>
+        </div>
+        <div id="disciplinaList"></div>
+      </div>
+
+      <div id="screen-alunos" style="display:none;">
+        <div class="card-ui d-flex justify-content-between align-items-center">
+          <div><div class="section-title">Alunos</div><div class="muted">Gerencie os estudantes</div></div>
+          <button id="btnAddAluno" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Novo</button>
+        </div>
+        <div class="card-ui">
+            <input type="text" id="alunoSearch" class="form-control" placeholder="Buscar aluno por nome...">
+        </div>
+        <div id="alunoList"></div>
+      </div>
+
+      <div id="screen-financeiro" style="display:none;">
+        <div class="card-ui">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><div class="section-title">Gestão Financeira</div><div class="muted">Controle de mensalidades dos alunos</div></div>
+              <button id="btnGerarMensalidades" class="btn btn-sm btn-success"><i class="fa-solid fa-plus-circle"></i> Gerar Mensalidades</button>
+          </div>
+           <div class="input-group mt-2">
+              <input type="text" id="financeiroSearch" class="form-control" placeholder="Buscar aluno por nome...">
+              <button class="btn btn-outline-secondary" type="button"><i class="fa fa-search"></i></button>
+          </div>
+        </div>
+        <div id="financeiroList"></div>
+      </div>
+      
+      <div id="screen-config" style="display:none;">
+          <div class="card-ui">
+              <div class="section-title">Configurações do Sistema</div>
+              <div class="form-group mb-2">
+                  <label class="form-label">Nome da Escola</label>
+                  <input type="text" id="configNomeEscola" class="form-control">
+              </div>
+              <div class="form-group mb-2">
+                  <label class="form-label">Ano Letivo Atual</label>
+                  <input type="number" id="configAnoLetivo" class="form-control">
+              </div>
+              <button id="btnSaveConfig" class="btn btn-primary w-100 mt-2">Salvar Configurações</button>
+          </div>
+      </div>
+    </div>
+  </div>
+  
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, push, set, onValue, update, remove, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyDvbWJtQYVi4EFqTfKyZcvierT06J3fAQg",
+  authDomain: "turma-do-sandnney.firebaseapp.com",
+  projectId: "turma-do-sandnney",
+  storageBucket: "turma-do-sandnney.firebasestorage.app",
+  messagingSenderId: "556514649835",
+  appId: "1:556514649835:web:9d6e27e45b274cc2a540ae"
+};
+    /**
+     * -------------------------------------------
+     * INICIALIZAÇÃO E AUTENTICAÇÃO
+     * -------------------------------------------
+     */
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (!currentUser || currentUser.tipo !== 'Admin') {
+      window.location.href = 'index.html';
+    }
+
+    /**
+     * -------------------------------------------
+     * VARIÁVEIS GLOBAIS
+     * -------------------------------------------
+     */
+    let allProfessoresData = {};
+    let allAlunosData = {};
+    let allTurmasData = {};
+    let allDisciplinasData = {};
+    const profSearchInput = document.getElementById('profSearch');
+    const alunoSearchInput = document.getElementById('alunoSearch');
+    const financeiroSearchInput = document.getElementById('financeiroSearch');
+
+    /**
+     * -------------------------------------------
+     * UTILITÁRIOS E HELPERS
+     * -------------------------------------------
+     */
+    const escapeHtml = str => String(str || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    
+    async function logActivity(message) {
+        const log = {
+            message: `${currentUser.nome} ${message}`,
+            timestamp: serverTimestamp()
+        };
+        await set(push(ref(db, 'logs')), log);
+    }
+    async function confirmDelete(path, name, logMessage) {
+        const result = await Swal.fire({
+            title: `Remover ${name}?`,
+            text: `Esta ação não pode ser desfeita.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonText: 'Cancelar',
+            confirmButtonText: 'Sim, remover!'
+        });
+        if (result.isConfirmed) {
+            await remove(ref(db, path));
+            if(logMessage) await logActivity(logMessage);
+            Swal.fire('Removido!', 'O registro foi removido.', 'success');
+        }
+    }
+    
+    function showLoading(element) {
+        const btn = document.getElementById(element);
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Aguarde...';
+        btn.disabled = true;
+    }
+    function hideLoading(element, originalHtml) {
+        const btn = document.getElementById(element);
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+    }
+
+    /**
+     * -------------------------------------------
+     * NAVEGAÇÃO E CONTROLE DE TELAS
+     * -------------------------------------------
+     */
+    const screens = {
+      home: document.getElementById('screen-home'),
+      professores: document.getElementById('screen-professores'),
+      alunos: document.getElementById('screen-alunos'),
+      financeiro: document.getElementById('screen-financeiro'),
+      config: document.getElementById('screen-config'),
+      turmas: document.getElementById('screen-turmas'),
+      disciplinas: document.getElementById('screen-disciplinas'),
+    };
+    const sidebar = document.querySelector('.sidebar');
+    const menuBtn = document.getElementById('menu-btn');
+    const navLinks = document.querySelectorAll('.sidebar-nav a');
+    const headerTitle = document.getElementById('header-title');
+    const screenTitles = {
+        'home': 'Dashboard',
+        'professores': 'Professores',
+        'alunos': 'Alunos',
+        'financeiro': 'Financeiro',
+        'turmas': 'Turmas',
+        'disciplinas': 'Disciplinas',
+        'config': 'Ajustes'
+    };
+
+    menuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            navLinks.forEach(navLink => navLink.classList.remove('active'));
+            link.classList.add('active');
+
+            const target = link.dataset.target;
+            Object.values(screens).forEach(s => s.style.display = 'none');
+            if(screens[target]) screens[target].style.display = 'block';
+            
+            headerTitle.innerText = screenTitles[target];
+
+            if (window.innerWidth < 992) {
+                sidebar.classList.remove('open');
+            }
+        });
+    });
+
+    /**
+     * -------------------------------------------
+     * LÓGICA DO DASHBOARD
+     * -------------------------------------------
+     */
+    let studentChartInstance = null;
+    const colors = ['#4A90E2', '#50E3C2', '#F5A623', '#BD10E0', '#9013FE', '#4A4A4A', '#7ED321', '#E84545'];
+    function updateDashboard(professores, alunos, turmas) {
+        document.getElementById('countProf').innerText = professores ? Object.keys(professores).length : 0;
+        document.getElementById('countAlunos').innerText = alunos ? Object.keys(alunos).length : 0;
+        document.getElementById('countTurmas').innerText = turmas ? Object.keys(turmas).length : 0;
+
+        if (alunos) {
+            const alunosPorTurma = {};
+            for(const alunoId in alunos){
+                const turmaId = alunos[alunoId].turma;
+                if(turmaId) {
+                    alunosPorTurma[turmaId] = (alunosPorTurma[turmaId] || 0) + 1;
+                }
+            }
+            const labels = Object.keys(alunosPorTurma).map(turmaId => turmas[turmaId]?.nome || 'Sem Turma');
+            const data = Object.values(alunosPorTurma);
+
+            const ctx = document.getElementById('studentChart').getContext('2d');
+            if(studentChartInstance) studentChartInstance.destroy();
+            studentChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Nº de Alunos por Turma',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: { 
+                  responsive: true,
+                  plugins: { legend: { position: 'right' } }
+                }
+            });
+        }
+    }
+
+    onValue(ref(db, 'logs'), snap => {
+        const logContainer = document.getElementById('activityLog');
+        logContainer.innerHTML = '';
+        if (snap.exists()) {
+            const logs = Object.values(snap.val()).sort((a, b) => b.timestamp - a.timestamp).slice(0, 10);
+            logs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'log-item';
+                item.innerHTML = `<i class="fa fa-history me-2 text-muted"></i>${log.message} <span class="float-end muted">${new Date(log.timestamp).toLocaleTimeString()}</span>`;
+                logContainer.appendChild(item);
+            });
+        }
+    });
+
+    /**
+     * -------------------------------------------
+     * CRUD: PROFESSORES
+     * -------------------------------------------
+     */
+    const profListDiv = document.getElementById('profList');
+    document.getElementById('btnAddProf').addEventListener('click', () => openProfForm());
+    profSearchInput.addEventListener('input', (e) => renderProfessores(allProfessoresData, e.target.value));
+
+    function renderProfessores(professores, searchText = '') {
+        profListDiv.innerHTML = '';
+        if (!professores) {
+            profListDiv.innerHTML = `<div class="card-ui muted">Nenhum professor cadastrado.</div>`;
+            return;
+        }
+        const filteredProfessores = Object.entries(professores).filter(([id, prof]) => 
+            prof.nome.toLowerCase().includes(searchText.toLowerCase())
+        );
+        if (filteredProfessores.length === 0) {
+            profListDiv.innerHTML = `<div class="card-ui muted">Nenhum professor encontrado.</div>`;
+            return;
+        }
+
+        for (const [id, prof] of filteredProfessores) {
+            const discCount = prof.disciplinas ? Object.keys(prof.disciplinas).length : 0;
+            const turmaLecionada = allTurmasData[prof.turmaLecionada]?.nome || 'Nenhuma';
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div>
+                    <div class="meta">
+                        <span class="status-dot ${prof.status?.toLowerCase() || 'ativo'}"></span>
+                        ${escapeHtml(prof.nome)}
+                    </div>
+                    <small>${escapeHtml(prof.email)} • Leciona: ${escapeHtml(turmaLecionada)} • Salário: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'AOA' }).format(prof.salario || 0)}</small>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary me-1 edit-btn"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger del-btn"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            item.querySelector('.edit-btn').addEventListener('click', () => openProfForm('edit', id, prof));
+            item.querySelector('.del-btn').addEventListener('click', () => confirmDelete(`professores/${id}`, prof.nome, `removeu o professor(a) ${prof.nome}`));
+            profListDiv.appendChild(item);
+        }
+    }
+
+    async function openProfForm(mode = 'create', id = null, data = {}) {
+        const isEdit = mode === 'edit';
+        
+        const turmas = await get(ref(db, 'turmas')).then(snap => snap.val() || {});
+        const turmaOptions = `<option value="">Nenhuma</option>` + Object.entries(turmas).map(([turmaId, turmaData]) => `
+            <option value="${turmaId}" ${turmaId === data.turmaLecionada ? 'selected' : ''}>${escapeHtml(turmaData.nome)}</option>
+        `).join('');
+
+        const html = `
+        <div style="text-align: left;" id="profForm">
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Nome Completo</label><input id="swal_nome" class="form-control" value="${escapeHtml(data.nome || '')}"></div>
+                <div class="col-md-6 mb-2"><label class="form-label">Email</label><input id="swal_email" type="email" class="form-control" value="${escapeHtml(data.email || '')}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Salário (KZ)</label><input id="swal_salario" type="number" class="form-control" value="${data.salario || 0}"></div>
+                <div class="col-md-6 mb-2"><label class="form-label">Telefone</label><input id="swal_telefone" class="form-control" value="${escapeHtml(data.telefone || '')}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Turma Lecionada</label><select id="swal_turma_lecionada" class="form-select">${turmaOptions}</select></div>
+                <div class="col-md-6 mb-2"><label class="form-label">Senha</label><input id="swal_password" type="password" class="form-control" placeholder="${isEdit ? 'Nova (deixe em branco)' : 'Obrigatória'}"></div>
+            </div>
+            <div class="mb-2"><label class="form-label">Status</label><select id="swal_status" class="form-select"><option value="Ativo" ${data.status !== 'Inativo' ? 'selected' : ''}>Ativo</option><option value="Inativo" ${data.status === 'Inativo' ? 'selected' : ''}>Inativo</option></select></div>
+            <hr class="my-3">
+            <label class="form-label">Disciplinas Lecionadas</label>
+            <div id="swal_disciplinas" class="border p-2 rounded" style="max-height: 150px; overflow-y: auto;">Carregando...</div>
+        </div>`;
+
+        Swal.fire({
+            title: isEdit ? 'Editar Professor' : 'Cadastrar Professor',
+            html,
+            width: '800px',
+            showCancelButton: true,
+            confirmButtonText: 'Salvar',
+            didOpen: async () => {
+                const discSnap = await get(ref(db, 'disciplinas'));
+                const discContainer = document.getElementById('swal_disciplinas');
+                if (discSnap.exists()) {
+                    discContainer.innerHTML = Object.entries(discSnap.val()).map(([discId, discData]) => `
+                        <div class="form-check"><input class="form-check-input" type="checkbox" value="${discId}" id="disc_${discId}" ${data.disciplinas?.[discId] ? 'checked' : ''}><label class="form-check-label" for="disc_${discId}">${escapeHtml(discData.nome)}</label></div>`).join('');
+                } else {
+                    discContainer.innerHTML = '<div class="muted">Nenhuma disciplina cadastrada.</div>';
+                }
+            },
+            preConfirm: () => {
+                const nome = document.getElementById('swal_nome').value.trim();
+                const email = document.getElementById('swal_email').value.trim();
+                if (!nome || !email) { Swal.showValidationMessage('Nome e Email são obrigatórios'); return false; }
+                const selectedDisciplinas = {};
+                document.querySelectorAll('#swal_disciplinas input:checked').forEach(el => selectedDisciplinas[el.value] = true);
+                
+                return {
+                    nome, email,
+                    turmaLecionada: document.getElementById('swal_turma_lecionada').value,
+                    salario: parseFloat(document.getElementById('swal_salario').value) || 0,
+                    telefone: document.getElementById('swal_telefone').value.trim(),
+                    password: document.getElementById('swal_password').value,
+                    status: document.getElementById('swal_status').value,
+                    disciplinas: selectedDisciplinas
+                };
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                const profData = result.value;
+                if (!isEdit && !profData.password) { Swal.fire("Erro", "Senha é obrigatória para novos professores.", "error"); return; }
+                
+                const dataToSave = { ...profData };
+                if (profData.password) dataToSave.password = dataToSave.password;
+                else delete dataToSave.password;
+
+                const userAccountData = {
+                    nome: dataToSave.nome, email: dataToSave.email, status: dataToSave.status
+                };
+                if(dataToSave.password) userAccountData.password = dataToSave.password;
+
+                const profRef = isEdit ? ref(db, `professores/${id}`) : push(ref(db, 'professores'));
+                await set(profRef, dataToSave);
+
+                
+                await logActivity(`${isEdit ? 'atualizou o cadastro de' : 'cadastrou o(a) professor(a)'} ${profData.nome}`);
+                Swal.fire('Sucesso!', `Professor ${isEdit ? 'atualizado' : 'cadastrado'}.`, 'success');
+            }
+        });
+    }
+
+    /**
+     * -------------------------------------------
+     * CRUD: TURMAS (CLASSE COM PROPINAS)
+     * -------------------------------------------
+     */
+    const turmaListDiv = document.getElementById('turmaList');
+    document.getElementById('btnAddTurma').addEventListener('click', () => openTurmaForm());
+
+    function renderTurmas(turmas) {
+      turmaListDiv.innerHTML = '';
+      if (!turmas) {
+        turmaListDiv.innerHTML = `<div class="card-ui muted">Nenhuma turma cadastrada.</div>`;
+        return;
+      }
+      for (const id in turmas) {
+        const turma = turmas[id];
+        const professores = turma.professores ? Object.values(turma.professores).map(profId => allProfessoresData[profId]?.nome).filter(Boolean).join(', ') : 'Nenhum professor';
+        const disciplinas = turma.disciplinas ? Object.values(turma.disciplinas).map(discId => allDisciplinasData[discId]?.nome).filter(Boolean).join(', ') : 'Nenhuma disciplina';
+
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div>
+            <div class="meta">${escapeHtml(turma.nome)}</div>
+            <small>Ano Letivo: ${escapeHtml(turma.anoLetivo)} | Propina: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'AOA' }).format(turma.propina || 0)}</small>
+            <div class="text-muted"><small>Professores: ${professores}</small></div>
+            <div class="text-muted"><small>Disciplinas: ${disciplinas}</small></div>
+          </div>
+          <div>
+            <button class="btn btn-sm btn-outline-primary me-1 edit-btn"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger del-btn"><i class="fa-solid fa-trash"></i></button>
+          </div>`;
+        item.querySelector('.edit-btn').addEventListener('click', () => openTurmaForm('edit', id, turma));
+        item.querySelector('.del-btn').addEventListener('click', () => confirmDelete(`turmas/${id}`, turma.nome, `removeu a turma ${turma.nome}`));
+        turmaListDiv.appendChild(item);
+      }
+    }
+
+    async function openTurmaForm(mode = 'create', id = null, data = {}) {
+        const isEdit = mode === 'edit';
+        
+        const profSnap = await get(ref(db, 'professores'));
+        const profOptions = profSnap.exists() 
+            ? Object.entries(profSnap.val()).map(([profId, profData]) => `<option value="${profId}" ${data.professores && data.professores[profId] ? 'selected' : ''}>${escapeHtml(profData.nome)}</option>`).join('')
+            : '<option value="">Nenhum professor cadastrado</option>';
+
+        const discSnap = await get(ref(db, 'disciplinas'));
+        const discOptions = discSnap.exists()
+            ? Object.entries(discSnap.val()).map(([discId, discData]) => `<option value="${discId}" ${data.disciplinas && data.disciplinas[discId] ? 'selected' : ''}>${escapeHtml(discData.nome)}</option>`).join('')
+            : '<option value="">Nenhuma disciplina cadastrada</option>';
+
+        const html = `
+            <div style="text-align: left;">
+                <div class="mb-2"><label class="form-label">Nome da Turma</label><input id="swal_nome" class="form-control" value="${escapeHtml(data.nome || '')}"></div>
+                <div class="mb-2"><label class="form-label">Ano Letivo</label><input id="swal_anoLetivo" type="number" class="form-control" value="${escapeHtml(data.anoLetivo || new Date().getFullYear())}"></div>
+                <div class="mb-2"><label class="form-label">Valor da Propina (KZ)</label><input id="swal_propina" type="number" class="form-control" value="${data.propina || 0}" step="1000"></div>
+                <div class="mb-2"><label class="form-label">Professores</label><select id="swal_professores" class="form-select" multiple size="5">${profOptions}</select></div>
+                <div class="mb-2"><label class="form-label">Disciplinas</label><select id="swal_disciplinas" class="form-select" multiple size="5">${discOptions}</select></div>
+            </div>`;
+
+        Swal.fire({
+            title: isEdit ? 'Editar Turma' : 'Cadastrar Turma',
+            html,
+            width: '800px',
+            showCancelButton: true,
+            confirmButtonText: 'Salvar',
+            preConfirm: () => {
+                const nome = document.getElementById('swal_nome').value.trim();
+                const anoLetivo = document.getElementById('swal_anoLetivo').value.trim();
+                const propina = parseFloat(document.getElementById('swal_propina').value) || 0;
+                if (!nome || !anoLetivo) { Swal.showValidationMessage('Nome e Ano Letivo são obrigatórios'); return false; }
+                
+                const selectedProfessores = {};
+                document.querySelectorAll('#swal_professores option:checked').forEach(option => selectedProfessores[option.value] = true);
+                
+                const selectedDisciplinas = {};
+                document.querySelectorAll('#swal_disciplinas option:checked').forEach(option => selectedDisciplinas[option.value] = true);
+
+                return {
+                    nome,
+                    anoLetivo,
+                    propina,
+                    professores: selectedProfessores,
+                    disciplinas: selectedDisciplinas
+                };
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                const turmaData = result.value;
+                const turmaRef = isEdit ? ref(db, `turmas/${id}`) : push(ref(db, 'turmas'));
+                await set(turmaRef, turmaData);
+                await logActivity(`${isEdit ? 'atualizou o cadastro da' : 'cadastrou a'} turma ${turmaData.nome}`);
+                Swal.fire('Sucesso!', `Turma ${isEdit ? 'atualizada' : 'cadastrada'}.`, 'success');
+            }
+        });
+    }
+
+    /**
+     * -------------------------------------------
+     * CRUD: ALUNOS
+     * -------------------------------------------
+     */
+    const alunoListDiv = document.getElementById('alunoList');
+    document.getElementById('btnAddAluno').addEventListener('click', () => openAlunoForm());
+    alunoSearchInput.addEventListener('input', (e) => renderAlunos(allAlunosData, e.target.value));
+
+    function renderAlunos(alunos, searchText = '') {
+        alunoListDiv.innerHTML = '';
+        if (!alunos) {
+            alunoListDiv.innerHTML = `<div class="card-ui muted">Nenhum aluno cadastrado.</div>`;
+            return;
+        }
+        const filteredAlunos = Object.entries(alunos).filter(([id, aluno]) => 
+            aluno.nome.toLowerCase().includes(searchText.toLowerCase())
+        );
+        if (filteredAlunos.length === 0) {
+            alunoListDiv.innerHTML = `<div class="card-ui muted">Nenhum aluno encontrado.</div>`;
+            return;
+        }
+        
+        for (const [id, aluno] of filteredAlunos) {
+            const turmaNome = allTurmasData[aluno.turma]?.nome || 'Não definida';
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div>
+                    <div class="meta">
+                        <span class="status-dot ${aluno.status?.toLowerCase() || 'ativo'}"></span>
+                        ${escapeHtml(aluno.nome)}
+                    </div>
+                    <small>${escapeHtml(aluno.email)} • Turma: ${escapeHtml(turmaNome)}</small>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary me-1 edit-btn"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger del-btn"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            item.querySelector('.edit-btn').addEventListener('click', () => openAlunoForm('edit', id, aluno));
+            item.querySelector('.del-btn').addEventListener('click', () => confirmDelete(`alunos/${id}`, aluno.nome, `removeu o(a) aluno(a) ${aluno.nome}`));
+            alunoListDiv.appendChild(item);
+        }
+    }
+    
+    async function openAlunoForm(mode = 'create', id = null, data = {}) {
+        const isEdit = mode === 'edit';
+        
+        const turmas = await get(ref(db, 'turmas')).then(snap => snap.val() || {});
+        const turmaOptions = Object.entries(turmas).map(([turmaId, turmaData]) => `
+            <option value="${turmaId}" ${turmaId === data.turma ? 'selected' : ''}>${escapeHtml(turmaData.nome)}</option>
+        `).join('');
+
+        const html = `
+        <div style="text-align: left;" id="alunoForm">
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Nome Completo</label><input id="swal_nome" class="form-control" value="${escapeHtml(data.nome || '')}"></div>
+                <div class="col-md-6 mb-2"><label class="form-label">Email</label><input id="swal_email" type="email" class="form-control" value="${escapeHtml(data.email || '')}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Turma</label>
+                    <select id="swal_turma" class="form-select">${turmaOptions}</select>
+                </div>
+                <div class="col-md-6 mb-2"><label class="form-label">Senha</label><input id="swal_password" type="password" class="form-control" placeholder="${isEdit ? 'Nova (deixe em branco)' : 'Obrigatória'}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-2"><label class="form-label">Telefone</label><input id="swal_telefone" class="form-control" value="${escapeHtml(data.telefone || '')}"></div>
+                <div class="col-md-6 mb-2"><label class="form-label">Status</label><select id="swal_status" class="form-select"><option value="Ativo" ${data.status !== 'Inativo' ? 'selected' : ''}>Ativo</option><option value="Inativo" ${data.status === 'Inativo' ? 'selected' : ''}>Inativo</option></select></div>
+            </div>
+        </div>`;
+
+        Swal.fire({
+            title: isEdit ? 'Editar Aluno' : 'Cadastrar Aluno',
+            html,
+            width: '800px',
+            showCancelButton: true,
+            confirmButtonText: 'Salvar',
+            preConfirm: () => {
+                const nome = document.getElementById('swal_nome').value.trim();
+                const email = document.getElementById('swal_email').value.trim();
+                if (!nome || !email) { Swal.showValidationMessage('Nome e Email são obrigatórios'); return false; }
+                
+                return {
+                    nome, email,
+                    turma: document.getElementById('swal_turma').value,
+                    telefone: document.getElementById('swal_telefone').value.trim(),
+                    password: document.getElementById('swal_password').value,
+                    status: document.getElementById('swal_status').value,
+                };
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                const alunoData = result.value;
+                if (!isEdit && !alunoData.password) { Swal.fire("Erro", "Senha é obrigatória para novos alunos.", "error"); return; }
+                
+                const dataToSave = { ...alunoData };
+                if (alunoData.password) dataToSave.password = dataToSave.password;
+                else delete dataToSave.password;
+
+                const userAccountData = {
+                    nome: dataToSave.nome, email: dataToSave.email, status: dataToSave.status
+                };
+                if(dataToSave.password) userAccountData.password = dataToSave.password;
+
+                const alunoRef = isEdit ? ref(db, `alunos/${id}`) : push(ref(db, 'alunos'));
+                await set(alunoRef, dataToSave);
+                
+                
+                await logActivity(`${isEdit ? 'atualizou o cadastro de' : 'cadastrou o(a) aluno(a)'} ${alunoData.nome}`);
+                Swal.fire('Sucesso!', `Aluno ${isEdit ? 'atualizado' : 'cadastrado'}.`, 'success');
+            }
+        });
+    }
+
+    /**
+     * -------------------------------------------
+     * CRUD: DISCIPLINAS
+     * -------------------------------------------
+     */
+    const disciplinaListDiv = document.getElementById('disciplinaList');
+    document.getElementById('btnAddDisciplina').addEventListener('click', () => openDisciplinaForm());
+
+    function renderDisciplinas(disciplinas) {
+        disciplinaListDiv.innerHTML = '';
+        if (!disciplinas) {
+            disciplinaListDiv.innerHTML = `<div class="card-ui muted">Nenhuma disciplina cadastrada.</div>`;
+            return;
+        }
+        for (const id in disciplinas) {
+            const disc = disciplinas[id];
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div>
+                    <div class="meta">${escapeHtml(disc.nome)}</div>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary me-1 edit-btn"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-danger del-btn"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            item.querySelector('.edit-btn').addEventListener('click', () => openDisciplinaForm('edit', id, disc));
+            item.querySelector('.del-btn').addEventListener('click', () => confirmDelete(`disciplinas/${id}`, disc.nome, `removeu a disciplina ${disc.nome}`));
+            disciplinaListDiv.appendChild(item);
+        }
+    }
+
+    async function openDisciplinaForm(mode = 'create', id = null, data = {}) {
+        const isEdit = mode === 'edit';
+        const html = `<input id="swal_nome" class="form-control" placeholder="Nome da Disciplina" value="${escapeHtml(data.nome || '')}">`;
+
+        Swal.fire({
+            title: isEdit ? 'Editar Disciplina' : 'Cadastrar Disciplina',
+            html,
+            showCancelButton: true,
+            confirmButtonText: 'Salvar',
+            preConfirm: () => {
+                const nome = document.getElementById('swal_nome').value.trim();
+                if (!nome) { Swal.showValidationMessage('O nome da disciplina é obrigatório'); return false; }
+                return { nome };
+            }
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                const discData = result.value;
+                const discRef = isEdit ? ref(db, `disciplinas/${id}`) : push(ref(db, 'disciplinas'));
+                await set(discRef, discData);
+                await logActivity(`${isEdit ? 'atualizou a' : 'cadastrou a'} disciplina ${discData.nome}`);
+                Swal.fire('Sucesso!', `Disciplina ${isEdit ? 'atualizada' : 'cadastrada'}.`, 'success');
+            }
+        });
+    }
+
+    /**
+     * -------------------------------------------
+     * GESTÃO FINANCEIRA
+     * -------------------------------------------
+     */
+    document.getElementById('btnGerarMensalidades').addEventListener('click', async () => {
+        Swal.fire({
+            title: 'Gerar Mensalidades?',
+            text: 'Esta ação irá criar um registro de mensalidade pendente para todos os alunos ativos no mês atual.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sim, gerar!',
+            cancelButtonText: 'Cancelar'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                showLoading('btnGerarMensalidades');
+                const alunosSnap = await get(ref(db, 'alunos'));
+                if (alunosSnap.exists()) {
+                    const alunos = alunosSnap.val();
+                    const turmas = allTurmasData;
+                    const promessas = [];
+                    const mesAno = `${new Date().getMonth() + 1}-${new Date().getFullYear()}`;
+
+                    for (const alunoId in alunos) {
+                        const aluno = alunos[alunoId];
+                        if (aluno.status !== 'Inativo' && aluno.turma && turmas[aluno.turma]) {
+                            const propina = turmas[aluno.turma].propina || 0;
+                            const mensalidadeRef = ref(db, `financeiro/${alunoId}/${mesAno}`);
+                            const mensalidadeData = {
+                                valor: propina,
+                                status: 'Pendente',
+                                dataVencimento: `${new Date().getDate()}/${new Date().getMonth() + 1}/${new Date().getFullYear()}`, // Exemplo
+                                dataPagamento: null,
+                                alunoNome: aluno.nome,
+                                turmaNome: turmas[aluno.turma].nome
+                            };
+                            promessas.push(set(mensalidadeRef, mensalidadeData));
+                        }
+                    }
+                    await Promise.all(promessas);
+                }
+                hideLoading('btnGerarMensalidades', '<i class="fa-solid fa-plus-circle"></i> Gerar Mensalidades');
+                await logActivity('gerou mensalidades para o mês atual');
+                Swal.fire('Sucesso!', 'Mensalidades geradas com sucesso.', 'success');
+            }
+        });
+    });
+
+    onValue(ref(db, 'financeiro'), snap => {
+        const financeiroListDiv = document.getElementById('financeiroList');
+        financeiroListDiv.innerHTML = '';
+        if (snap.exists()) {
+            const financeiroData = snap.val();
+            const alunos = Object.values(financeiroData).flatMap(meses => Object.values(meses));
+            alunos.forEach(item => {
+                const li = document.createElement('div');
+                li.className = 'list-item';
+                li.innerHTML = `
+                    <div>
+                        <div class="meta">${escapeHtml(item.alunoNome)}</div>
+                        <small>Turma: ${escapeHtml(item.turmaNome)}</small>
+                        <small class="d-block">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'AOA' }).format(item.valor)}</small>
+                    </div>
+                    <div>
+                        <span class="badge ${item.status === 'Pendente' ? 'bg-danger' : 'bg-success'}">${escapeHtml(item.status)}</span>
+                    </div>
+                `;
+                financeiroListDiv.appendChild(li);
+            });
+        } else {
+            financeiroListDiv.innerHTML = `<div class="card-ui muted">Nenhum registro financeiro.</div>`;
+        }
+    });
+
+    /**
+     * -------------------------------------------
+     * CONFIGURAÇÕES
+     * -------------------------------------------
+     */
+    document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+        showLoading('btnSaveConfig');
+        const nomeEscola = document.getElementById('configNomeEscola').value.trim();
+        const anoLetivo = document.getElementById('configAnoLetivo').value.trim();
+        if(nomeEscola && anoLetivo) {
+            await set(ref(db, 'config'), { nomeEscola, anoLetivo });
+            await logActivity('atualizou as configurações do sistema');
+            Swal.fire('Sucesso!', 'Configurações salvas.', 'success');
+        } else {
+            Swal.fire('Erro', 'Preencha todos os campos.', 'error');
+        }
+        hideLoading('btnSaveConfig', 'Salvar Configurações');
+    });
+
+    onValue(ref(db, 'config'), snap => {
+        if(snap.exists()) {
+            const config = snap.val();
+            document.getElementById('configNomeEscola').value = config.nomeEscola || '';
+            document.getElementById('configAnoLetivo').value = config.anoLetivo || '';
+        }
+    });
+
+    /**
+     * -------------------------------------------
+     * SINCRONIZAÇÃO DE DADOS
+     * -------------------------------------------
+     */
+    onValue(ref(db, 'professores'), snap => {
+      allProfessoresData = snap.val() || {};
+      renderProfessores(allProfessoresData, profSearchInput.value);
+      updateDashboard(allProfessoresData, allAlunosData, allTurmasData);
+    });
+
+    onValue(ref(db, 'alunos'), snap => {
+      allAlunosData = snap.val() || {};
+      renderAlunos(allAlunosData, alunoSearchInput.value);
+      updateDashboard(allProfessoresData, allAlunosData, allTurmasData);
+    });
+    
+    onValue(ref(db, 'turmas'), snap => {
+      allTurmasData = snap.val() || {};
+      renderTurmas(allTurmasData);
+      updateDashboard(allProfessoresData, allAlunosData, allTurmasData);
+    });
+
+    onValue(ref(db, 'disciplinas'), snap => {
+        allDisciplinasData = snap.val() || {};
+        renderDisciplinas(allDisciplinasData);
+    });
+  </script>
+</body>
+</html>

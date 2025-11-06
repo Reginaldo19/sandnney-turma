@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Professor • Painel Mobile</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --amarelo: #FFD700;
+      --laranja: #FF8C00;
+      --laranja-escuro: #FF6B00;
+      --branco: #FFFFFF;
+      --cinza-claro: #F8F9FA;
+      --cinza-escuro: #333333;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, Arial;
+      background: linear-gradient(135deg, var(--amarelo) 0%, var(--laranja) 100%);
+      min-height: 100vh;
+      color: var(--cinza-escuro);
+    }
+
+    .app-container {
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--branco);
+      padding: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--laranja-escuro);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--laranja);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--branco);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--cinza-escuro);
+      font-size: 0.7rem;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .nav-item.active {
+      background: var(--laranja);
+      color: white;
+    }
+
+    .nav-item i {
+      font-size: 1.2rem;
+    }
+
+    /* Content */
+    .content {
+      padding: 15px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--branco);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: none;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--laranja-escuro);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: var(--laranja);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--branco);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--amarelo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      color: var(--laranja-escuro);
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--laranja-escuro);
+      margin: 5px 0;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--cinza-escuro);
+      opacity: 0.8;
+    }
+
+    /* List Items */
+    .list-item {
+      background: var(--branco);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--laranja);
+    }
+
+    .list-item-content {
+      flex: 1;
+    }
+
+    .list-item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .list-item-subtitle {
+      font-size: 0.75rem;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    .list-item-badge {
+      background: var(--amarelo);
+      color: var(--laranja-escuro);
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--laranja);
+      border: none;
+      border-radius: 25px;
+      padding: 12px 20px;
+      font-weight: 600;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:active {
+      background: var(--laranja-escuro);
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--laranja);
+      border-radius: 25px;
+      padding: 10px 20px;
+      font-weight: 600;
+      color: var(--laranja);
+      width: 100%;
+      margin-top: 5px;
+      transition: all 0.3s;
+    }
+
+    .btn-outline:active {
+      background: var(--laranja);
+      color: white;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--cinza-escuro);
+    }
+
+    .form-control {
+      background: var(--cinza-claro);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.9rem;
+      width: 100%;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--laranja);
+      background: var(--branco);
+    }
+
+    .form-select {
+      background: var(--cinza-claro);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    /* Table */
+    .table-container {
+      background: var(--branco);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .table th {
+      background: var(--laranja);
+      color: white;
+      padding: 12px 8px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--cinza-claro);
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .badge-warning {
+      background: #ffc107;
+      color: black;
+    }
+
+    .badge-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .badge-primary {
+      background: var(--laranja);
+      color: white;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--cinza-escuro);
+      opacity: 0.7;
+    }
+
+    .loading i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--laranja);
+    }
+
+    /* Checkbox personalizado */
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-custom {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--laranja);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .checkbox-custom.checked {
+      background: var(--laranja);
+      color: white;
+    }
+
+    /* Ações */
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-action {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--amarelo);
+      color: var(--cinza-escuro);
+    }
+
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+    }
+
+    /* Progress Bar */
+    .progress {
+      height: 8px;
+      background: var(--cinza-claro);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--laranja);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-chalkboard-teacher"></i>
+          Professor
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Dashboard Screen -->
+      <div id="screen-dashboard" class="screen active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="stat-value" id="stat-turmas">0</div>
+            <div class="stat-label">Turmas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value" id="stat-alunos">0</div>
+            <div class="stat-label">Alunos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-value" id="stat-disciplinas">0</div>
+            <div class="stat-label">Disciplinas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-value" id="stat-aulas-hoje">0</div>
+            <div class="stat-label">Aulas Hoje</div>
+          </div>
+        </div>
+
+        <!-- Médias e Melhor Aluno -->
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Desempenho da Turma
+          </div>
+          <div id="medias-disciplinas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando médias...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-trophy"></i>
+            Melhor Aluno
+          </div>
+          <div id="melhor-aluno">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-chart-bar"></i>
+            Gráfico de Médias
+          </div>
+          <canvas id="grafico-medias" height="200"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-tasks"></i>
+            Aulas de Hoje
+          </div>
+          <div id="aulas-hoje">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando aulas...</div>
+            </div>
+          </div>
+          <button id="btn-marcar-aulas-hoje" class="btn-primary" style="display: none;">
+            <i class="fas fa-check-circle"></i> Marcar Todas como Ministradas
+          </button>
+        </div>
+      </div>
+
+      <!-- Turmas Screen -->
+      <div id="screen-turmas" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-graduation-cap"></i>
+            Minhas Turmas
+          </div>
+          <div id="turmas-list">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando turmas...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas Screen -->
+      <div id="screen-notas" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-pen-to-square"></i>
+            Lançar Notas
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Turma</label>
+            <select id="selectTurmaNotas" class="form-select">
+              <option value="">Selecione a turma</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Disciplina</label>
+            <select id="selectDisciplinaNotas" class="form-select">
+              <option value="">Selecione a disciplina</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tipo de Avaliação</label>
+            <select id="selectTipoAvaliacao" class="form-select">
+              <option value="avaliacao">Avaliação (0-20)</option>
+              <option value="prova">Prova (0-20)</option>
+              <option value="participacao">Participação (0-20)</option>
+              <option value="trabalho">Trabalho (0-20)</option>
+            </select>
+          </div>
+
+          <button id="btnCarregarAlunosNotas" class="btn-primary">
+            <i class="fas fa-users"></i> Carregar Alunos
+          </button>
+        </div>
+
+        <div id="avaliacao-container" style="display: none;">
+          <div class="card">
+            <div class="card-title">
+              <i class="fas fa-list"></i>
+              Lançar Notas (0-20)
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Aluno</th>
+                    <th>Nota</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="alunos-notas-table">
+                </tbody>
+              </table>
+            </div>
+            <button id="btnSalvarNotas" class="btn-primary">
+              <i class="fas fa-save"></i> Salvar Notas
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico de Notas -->
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Notas
+          </div>
+          <div id="historico-notas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando histórico...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Faltas Screen -->
+      <div id="screen-faltas" class="screen">
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-user-check"></i>
+            Controle de Faltas
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Turma</label>
+            <select id="selectTurmaFaltas" class="form-select">
+              <option value="">Selecione a turma</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Disciplina</label>
+            <select id="selectDisciplinaFaltas" class="form-select">
+              <option value="">Selecione a disciplina</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Data da Aula</label>
+            <input type="date" id="selectDataFaltas" class="form-control" value="">
+          </div>
+
+          <button id="btnCarregarAlunosFaltas" class="btn-primary">
+            <i class="fas fa-list"></i> Carregar Lista
+          </button>
+        </div>
+
+        <div id="frequencia-container" style="display: none;">
+          <div class="card">
+            <div class="card-title">
+              <i class="fas fa-clipboard-check"></i>
+              Lista de Chamada
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Aluno</th>
+                    <th>Presente</th>
+                    <th>Faltas Mês</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="alunos-faltas-table">
+                </tbody>
+              </table>
+            </div>
+            <div class="checkbox-container" style="margin-bottom: 10px;">
+              <div class="checkbox-custom" id="marcar-todos">
+                <i class="fas fa-check" style="display: none;"></i>
+              </div>
+              <span style="font-size: 0.8rem;">Marcar todos como presentes</span>
+            </div>
+            <button id="btnSalvarFaltas" class="btn-primary">
+              <i class="fas fa-save"></i> Salvar Frequência
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico de Faltas -->
+        <div class="card">
+          <div class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Faltas
+          </div>
+          <div id="historico-faltas">
+            <div class="loading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <div>Carregando histórico...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <a href="#" class="nav-item active" data-screen="dashboard">
+        <i class="fas fa-home"></i>
+        <span>Início</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="turmas">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Turmas</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="notas">
+        <i class="fas fa-pen-to-square"></i>
+        <span>Notas</span>
+      </a>
+      <a href="#" class="nav-item" data-screen="faltas">
+        <i class="fas fa-user-check"></i>
+        <span>Faltas</span>
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, push, set, onValue, update, remove, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyCqf5VXkI-W1gPPlvxozJgV07OdnqXZEIY",
+  authDomain: "sandnney-8ceac.firebaseapp.com",
+  databaseURL: "https://sandnney-8ceac-default-rtdb.firebaseio.com",
+  projectId: "sandnney-8ceac",
+  storageBucket: "sandnney-8ceac.firebasestorage.app",
+  messagingSenderId: "785628676535",
+  appId: "1:785628676535:web:baf2b8e789343b5476a832"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Verificação de autenticação
+    let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    if (!currentUser) {
+      window.location.href = 'index.html';
+    }
+
+    // Variáveis globais
+    let profData = null;
+    let allTurmas = {};
+    let allDisciplinas = {};
+    let allAlunos = {};
+    let allNotas = {};
+    let allFaltas = {};
+    let allEventos = {};
+    let graficoMedias = null;
+
+    // Navegação
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Atualizar navegação
+        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+        item.classList.add('active');
+        
+        // Mostrar tela correspondente
+        const screenName = item.dataset.screen;
+        document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+        document.getElementById(`screen-${screenName}`).classList.add('active');
+      });
+    });
+
+    // Carregar dados do professor
+    async function loadProfessorData() {
+      try {
+        const professoresRef = ref(db, 'professores');
+        const professoresSnap = await get(professoresRef);
+        
+        if (professoresSnap.exists()) {
+          const professores = professoresSnap.val();
+          let professorEncontrado = null;
+          
+          // Encontrar professor pelo email
+          for (const [profId, prof] of Object.entries(professores)) {
+            if (prof.email === currentUser.email) {
+              professorEncontrado = { id: profId, ...prof };
+              break;
+            }
+          }
+          
+          if (professorEncontrado) {
+            profData = professorEncontrado;
+            updateProfessorUI();
+            startFirebaseListeners();
+          } else {
+            showError('Professor não encontrado');
+          }
+        } else {
+          showError('Nenhum professor cadastrado');
+        }
+      } catch (error) {
+        showError('Erro ao carregar dados');
+      }
+    }
+
+    function updateProfessorUI() {
+      if (profData && profData.nome) {
+        const iniciais = profData.nome.split(' ').map(n => n[0]).join('').toUpperCase();
+        document.getElementById('user-avatar').innerHTML = iniciais.substring(0, 2);
+      }
+    }
+
+    function startFirebaseListeners() {
+      onValue(ref(db, 'turmas'), snap => {
+        allTurmas = snap.val() || {};
+        updateDashboard();
+        loadTurmasDropdowns();
+        renderMinhasTurmas();
+      });
+
+      onValue(ref(db, 'disciplinas'), snap => {
+        allDisciplinas = snap.val() || {};
+        updateDashboard();
+        loadDisciplinasDropdowns();
+      });
+      
+      onValue(ref(db, 'alunos'), snap => {
+        allAlunos = snap.val() || {};
+        updateDashboard();
+      });
+
+      onValue(ref(db, 'notas'), snap => {
+        allNotas = snap.val() || {};
+        updateDashboard();
+        renderHistoricoNotas();
+      });
+
+      onValue(ref(db, 'faltas'), snap => {
+        allFaltas = snap.val() || {};
+        updateDashboard();
+        renderHistoricoFaltas();
+      });
+
+      onValue(ref(db, 'eventos'), snap => {
+        allEventos = snap.val() || {};
+        updateDashboard();
+      });
+    }
+
+    function updateDashboard() {
+      // Estatísticas básicas
+      const turmasCount = profData && profData.turmaLecionada ? 1 : 0;
+      
+      const disciplinasCount = profData && profData.disciplinas ? 
+        (Array.isArray(profData.disciplinas) ? profData.disciplinas.length : Object.keys(profData.disciplinas).length) 
+        : 0;
+      
+      let alunosCount = 0;
+      if (profData && profData.turmaLecionada && allAlunos) {
+        Object.values(allAlunos).forEach(aluno => {
+          if (aluno && aluno.turma === profData.turmaLecionada && aluno.status === 'Ativo') {
+            alunosCount++;
+          }
+        });
+      }
+
+      const hoje = new Date().toISOString().split('T')[0];
+      let aulasHoje = 0;
+      if (allEventos) {
+        Object.values(allEventos).forEach(evento => {
+          if (evento && evento.data === hoje && evento.tipo === 'aula' && evento.professorId === currentUser.uid) {
+            aulasHoje++;
+          }
+        });
+      }
+
+      document.getElementById('stat-turmas').textContent = turmasCount;
+      document.getElementById('stat-alunos').textContent = alunosCount;
+      document.getElementById('stat-disciplinas').textContent = disciplinasCount;
+      document.getElementById('stat-aulas-hoje').textContent = aulasHoje;
+
+      // Atualizar componentes específicos apenas se a tela estiver ativa
+      if (document.getElementById('screen-dashboard').classList.contains('active')) {
+        renderProximasAtividades();
+        renderAulasHoje();
+        renderMediasDisciplinas();
+        renderMelhorAluno();
+        renderGraficoMedias();
+      }
+    }
+
+    function renderProximasAtividades() {
+      const container = document.getElementById('proximas-atividades');
+      if (!container) return; // Verificar se o elemento existe
+      
+      const atividades = [];
+
+      if (allEventos) {
+        const hoje = new Date();
+        Object.values(allEventos).forEach(evento => {
+          if (evento && evento.professorId === currentUser.uid && new Date(evento.data) >= hoje) {
+            atividades.push({
+              tipo: evento.tipo === 'prova' ? 'Prova' : evento.tipo === 'trabalho' ? 'Trabalho' : 'Evento',
+              disciplina: evento.disciplina || 'Geral',
+              data: evento.data
+            });
+          }
+        });
+      }
+
+      atividades.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+      if (atividades.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-calendar-times"></i><div>Nenhuma atividade futura</div></div>';
+        return;
+      }
+
+      container.innerHTML = atividades.slice(0, 3).map(atividade => `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">${atividade.tipo} - ${atividade.disciplina}</div>
+            <div class="list-item-subtitle">${new Date(atividade.data).toLocaleDateString('pt-BR')}</div>
+          </div>
+          <div class="list-item-badge">${atividade.tipo}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAulasHoje() {
+      const container = document.getElementById('aulas-hoje');
+      const btnMarcar = document.getElementById('btn-marcar-aulas-hoje');
+      if (!container || !btnMarcar) return; // Verificar se os elementos existem
+      
+      const hoje = new Date().toISOString().split('T')[0];
+      const aulas = [];
+
+      if (allEventos) {
+        Object.values(allEventos).forEach(evento => {
+          if (evento && evento.data === hoje && evento.tipo === 'aula' && evento.professorId === currentUser.uid) {
+            aulas.push(evento);
+          }
+        });
+      }
+
+      if (aulas.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-calendar-times"></i><div>Nenhuma aula hoje</div></div>';
+        btnMarcar.style.display = 'none';
+        return;
+      }
+
+      container.innerHTML = aulas.map(aula => `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">${aula.disciplina || 'Aula'} - ${aula.turma || 'Turma'}</div>
+            <div class="list-item-subtitle">${aula.horario || ''} • ${aula.ministrada ? '✅ Ministrada' : '⏳ Pendente'}</div>
+          </div>
+          <div class="list-item-badge ${aula.ministrada ? 'badge-success' : 'badge-warning'}">
+            ${aula.ministrada ? 'Ministrada' : 'Pendente'}
+          </div>
+        </div>
+      `).join('');
+
+      btnMarcar.style.display = 'block';
+      btnMarcar.onclick = () => marcarAulasMinistradas(aulas);
+    }
+
+    async function marcarAulasMinistradas(aulas) {
+      try {
+        const updates = {};
+        const timestamp = Date.now();
+
+        aulas.forEach(aula => {
+          const eventoId = Object.keys(allEventos).find(key => allEventos[key] === aula);
+          if (eventoId && !aula.ministrada) {
+            updates[`eventos/${eventoId}/ministrada`] = true;
+            updates[`eventos/${eventoId}/ministradaEm`] = timestamp;
+          }
+        });
+
+        await update(ref(db), updates);
+        showSuccess('Aulas marcadas como ministradas!');
+      } catch (error) {
+        showError('Erro ao marcar aulas');
+      }
+    }
+
+    function renderMediasDisciplinas() {
+      const container = document.getElementById('medias-disciplinas');
+      if (!container) return; // Verificar se o elemento existe
+      
+      if (!profData || !profData.disciplinas || !allNotas) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-chart-line"></i><div>Sem dados disponíveis</div></div>';
+        return;
+      }
+
+      let discKeys = [];
+      if (Array.isArray(profData.disciplinas)) {
+        discKeys = profData.disciplinas;
+      } else if (typeof profData.disciplinas === 'object') {
+        discKeys = Object.keys(profData.disciplinas);
+      }
+
+      const medias = [];
+      let somaTotal = 0;
+      let countTotal = 0;
+
+      discKeys.forEach(discId => {
+        const disciplina = allDisciplinas[discId];
+        if (disciplina) {
+          const media = calcularMediaDisciplina(discId);
+          if (media > 0) {
+            medias.push({
+              nome: disciplina.nome,
+              media: media
+            });
+            somaTotal += media;
+            countTotal++;
+          }
+        }
+      });
+
+      const mediaGeral = countTotal > 0 ? (somaTotal / countTotal) : 0;
+
+      if (medias.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-chart-line"></i><div>Nenhuma nota lançada</div></div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">Média Geral da Turma</div>
+            <div class="list-item-subtitle">Desempenho geral em todas as disciplinas</div>
+            <div class="progress">
+              <div class="progress-bar" style="width: ${mediaGeral * 5}%"></div>
+            </div>
+          </div>
+          <div class="list-item-badge">${mediaGeral.toFixed(1)}</div>
+        </div>
+        ${medias.map(media => `
+          <div class="list-item">
+            <div class="list-item-content">
+              <div class="list-item-title">${media.nome}</div>
+              <div class="list-item-subtitle">Média da disciplina</div>
+              <div class="progress">
+                <div class="progress-bar" style="width: ${media.media * 5}%"></div>
+              </div>
+            </div>
+            <div class="list-item-badge">${media.media.toFixed(1)}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function calcularMediaDisciplina(disciplinaId) {
+      if (!allNotas || !profData || !profData.turmaLecionada) return 0;
+
+      let soma = 0;
+      let count = 0;
+
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.disciplinaId === disciplinaId && nota.turmaId === profData.turmaLecionada) {
+          const valor = parseFloat(nota.valor);
+          if (!isNaN(valor)) {
+            soma += valor;
+            count++;
+          }
+        }
+      });
+
+      return count > 0 ? soma / count : 0;
+    }
+
+    function renderMelhorAluno() {
+      const container = document.getElementById('melhor-aluno');
+      if (!container) return; // Verificar se o elemento existe
+      
+      if (!profData || !profData.turmaLecionada || !allNotas || !allAlunos) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-trophy"></i><div>Sem dados disponíveis</div></div>';
+        return;
+      }
+
+      const alunosMedias = [];
+      const turmaId = profData.turmaLecionada;
+
+      // Calcular média de cada aluno
+      Object.entries(allAlunos).forEach(([alunoId, aluno]) => {
+        if (aluno && aluno.turma === turmaId && aluno.status === 'Ativo') {
+          const media = calcularMediaAluno(alunoId);
+          if (media > 0) {
+            alunosMedias.push({
+              id: alunoId,
+              nome: aluno.nome,
+              media: media
+            });
+          }
+        }
+      });
+
+      if (alunosMedias.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-trophy"></i><div>Nenhuma nota lançada</div></div>';
+        return;
+      }
+
+      // Encontrar melhor aluno
+      const melhorAluno = alunosMedias.reduce((melhor, atual) => 
+        atual.media > melhor.media ? atual : melhor
+      );
+
+      container.innerHTML = `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">${melhorAluno.nome}</div>
+            <div class="list-item-subtitle">Melhor desempenho da turma</div>
+            <div class="progress">
+              <div class="progress-bar" style="width: ${melhorAluno.media * 5}%"></div>
+            </div>
+          </div>
+          <div class="list-item-badge" style="background: gold; color: black;">
+            ${melhorAluno.media.toFixed(1)}
+          </div>
+        </div>
+      `;
+    }
+
+    function calcularMediaAluno(alunoId) {
+      if (!allNotas) return 0;
+
+      let soma = 0;
+      let count = 0;
+
+      Object.values(allNotas).forEach(nota => {
+        if (nota && nota.alunoId === alunoId) {
+          const valor = parseFloat(nota.valor);
+          if (!isNaN(valor)) {
+            soma += valor;
+            count++;
+          }
+        }
+      });
+
+      return count > 0 ? soma / count : 0;
+    }
+
+    function renderGraficoMedias() {
+      const ctx = document.getElementById('grafico-medias');
+      if (!ctx) return; // Verificar se o elemento existe
+      
+      if (graficoMedias) {
+        graficoMedias.destroy();
+      }
+
+      if (!profData || !profData.disciplinas) {
+        return;
+      }
+
+      let discKeys = [];
+      if (Array.isArray(profData.disciplinas)) {
+        discKeys = profData.disciplinas;
+      } else if (typeof profData.disciplinas === 'object') {
+        discKeys = Object.keys(profData.disciplinas);
+      }
+
+      const labels = [];
+      const data = [];
+
+      discKeys.forEach(discId => {
+        const disciplina = allDisciplinas[discId];
+        if (disciplina) {
+          const media = calcularMediaDisciplina(discId);
+          if (media > 0) {
+            labels.push(disciplina.nome);
+            data.push(media);
+          }
+        }
+      });
+
+      if (labels.length === 0) {
+        return;
+      }
+
+      graficoMedias = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Média por Disciplina',
+            data: data,
+            backgroundColor: '#FF8C00',
+            borderColor: '#FF6B00',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 20
+            }
+          }
+        }
+      });
+    }
+
+    function loadTurmasDropdowns() {
+      const selects = ['selectTurmaNotas', 'selectTurmaFaltas'];
+      
+      selects.forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (!select) return; // Verificar se o elemento existe
+        
+        select.innerHTML = '<option value="">Selecione a turma</option>';
+        
+        if (profData && profData.turmaLecionada) {
+          const turma = allTurmas[profData.turmaLecionada];
+          if (turma) {
+            select.innerHTML += `<option value="${profData.turmaLecionada}">${turma.nome || 'Turma'}</option>`;
+          }
+        }
+      });
+    }
+
+    function loadDisciplinasDropdowns() {
+      const selects = ['selectDisciplinaNotas', 'selectDisciplinaFaltas'];
+      
+      selects.forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (!select) return; // Verificar se o elemento existe
+        
+        select.innerHTML = '<option value="">Selecione a disciplina</option>';
+        
+        if (profData && profData.disciplinas) {
+          let discKeys = [];
+          
+          if (Array.isArray(profData.disciplinas)) {
+            discKeys = profData.disciplinas;
+          } else if (typeof profData.disciplinas === 'object') {
+            discKeys = Object.keys(profData.disciplinas);
+          }
+          
+          discKeys.forEach(discId => {
+            const disciplina = allDisciplinas[discId];
+            if (disciplina) {
+              select.innerHTML += `<option value="${discId}">${disciplina.nome || 'Disciplina'}</option>`;
+            }
+          });
+        }
+      });
+    }
+
+    function renderMinhasTurmas() {
+      const container = document.getElementById('turmas-list');
+      if (!container) return; // Verificar se o elemento existe
+      
+      if (profData && profData.turmaLecionada) {
+        const turma = allTurmas[profData.turmaLecionada];
+        
+        if (turma) {
+          const alunosDaTurma = [];
+          Object.entries(allAlunos).forEach(([alunoId, aluno]) => {
+            if (aluno && aluno.turma === profData.turmaLecionada && aluno.status === 'Ativo') {
+              alunosDaTurma.push({ id: alunoId, ...aluno });
+            }
+          });
+          
+          container.innerHTML = `
+            <div class="list-item">
+              <div class="list-item-content">
+                <div class="list-item-title">${turma.nome || 'Turma'}</div>
+                <div class="list-item-subtitle">
+                  ${alunosDaTurma.length} alunos • ${turma.turno || ''}
+                </div>
+              </div>
+              <div class="list-item-badge">Ativa</div>
+            </div>
+            
+            <div class="card">
+              <div class="card-title">
+                <i class="fas fa-users"></i>
+                Alunos da Turma
+              </div>
+              ${alunosDaTurma.map(aluno => `
+                <div class="list-item">
+                  <div class="list-item-content">
+                    <div class="list-item-title">${aluno.nome}</div>
+                    <div class="list-item-subtitle">${aluno.email || 'Sem email'}</div>
+                  </div>
+                  <span class="badge badge-success">Ativo</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      } else {
+        container.innerHTML = '<div class="loading"><i class="fas fa-graduation-cap"></i><div>Nenhuma turma atribuída</div></div>';
+      }
+    }
+
+    // Sistema de Notas
+    document.getElementById('btnCarregarAlunosNotas').addEventListener('click', () => {
+      const turmaId = document.getElementById('selectTurmaNotas').value;
+      const disciplinaId = document.getElementById('selectDisciplinaNotas').value;
+      
+      if (!turmaId || !disciplinaId) {
+        showError('Selecione a turma e a disciplina');
+        return;
+      }
+      
+      renderAlunosParaNotas(turmaId, disciplinaId);
+    });
+
+    function renderAlunosParaNotas(turmaId, disciplinaId) {
+      const container = document.getElementById('avaliacao-container');
+      const tableBody = document.getElementById('alunos-notas-table');
+      if (!container || !tableBody) return; // Verificar se os elementos existem
+      
+      const alunosDaTurma = [];
+      Object.entries(allAlunos).forEach(([alunoId, aluno]) => {
+        if (aluno && aluno.turma === turmaId && aluno.status === 'Ativo') {
+          alunosDaTurma.push({ id: alunoId, ...aluno });
+        }
+      });
+
+      if (alunosDaTurma.length === 0) {
+        showError('Não há alunos ativos nesta turma');
+        container.style.display = 'none';
+        return;
+      }
+
+      tableBody.innerHTML = alunosDaTurma.map(aluno => {
+        const notaExistente = buscarNotaExistente(aluno.id, disciplinaId);
+        const mediaAluno = calcularMediaAluno(aluno.id);
+        
+        return `
+          <tr>
+            <td>${aluno.nome}</td>
+            <td>
+              <input type="number" class="form-control" 
+                     data-aluno-id="${aluno.id}" 
+                     min="0" max="20" step="0.5"
+                     value="${notaExistente ? notaExistente.valor : ''}"
+                     placeholder="0-20" style="padding: 5px; font-size: 0.8rem;">
+            </td>
+            <td>
+              <span class="badge ${notaExistente ? 'badge-success' : 'badge-warning'}">
+                ${notaExistente ? 'Lançada' : 'Pendente'}
+              </span>
+              <br>
+              <small>Média: ${mediaAluno.toFixed(1)}</small>
+            </td>
+            <td class="action-buttons">
+              ${notaExistente ? `
+                <button class="btn-action btn-edit" onclick="editarNota('${notaExistente.id}')">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-action btn-delete" onclick="excluirNota('${notaExistente.id}', '${aluno.nome}')">
+                  <i class="fas fa-trash"></i>
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.style.display = 'block';
+    }
+
+    function buscarNotaExistente(alunoId, disciplinaId) {
+      if (!allNotas) return null;
+      
+      for (const [id, nota] of Object.entries(allNotas)) {
+        if (nota && nota.alunoId === alunoId && nota.disciplinaId === disciplinaId) {
+          return { id, ...nota };
+        }
+      }
+      return null;
+    }
+
+    document.getElementById('btnSalvarNotas').addEventListener('click', async () => {
+      const turmaId = document.getElementById('selectTurmaNotas').value;
+      const disciplinaId = document.getElementById('selectDisciplinaNotas').value;
+      const tipoAvaliacao = document.getElementById('selectTipoAvaliacao').value;
+      
+      const notas = {};
+      let notasValidas = true;
+
+      document.querySelectorAll('#alunos-notas-table input').forEach(input => {
+        const alunoId = input.dataset.alunoId;
+        const valor = parseFloat(input.value);
+        
+        if (!isNaN(valor) && valor >= 0 && valor <= 20) {
+          notas[alunoId] = valor;
+        } else if (input.value.trim() !== '') {
+          notasValidas = false;
+        }
+      });
+
+      if (!notasValidas) {
+        showError('As notas devem ser entre 0 e 20');
+        return;
+      }
+
+      if (Object.keys(notas).length === 0) {
+        showError('Nenhuma nota foi inserida');
+        return;
+      }
+
+      try {
+        const timestamp = Date.now();
+        const updates = {};
+        
+        for (const [alunoId, valor] of Object.entries(notas)) {
+          const notaId = `nota_${timestamp}_${alunoId}`;
+          updates[`notas/${notaId}`] = {
+            alunoId: alunoId,
+            disciplinaId: disciplinaId,
+            turmaId: turmaId,
+            valor: valor,
+            tipo: tipoAvaliacao,
+            data: new Date().toISOString().split('T')[0],
+            professorId: currentUser.uid,
+            timestamp: timestamp
+          };
+        }
+
+        await update(ref(db), updates);
+        showSuccess('Notas salvas com sucesso!');
+        
+      } catch (error) {
+        showError('Erro ao salvar notas');
+        console.error(error);
+      }
+    });
+
+    // Funções globais para edição/exclusão
+    window.editarNota = function(notaId) {
+      const nota = allNotas[notaId];
+      if (nota) {
+        Swal.fire({
+          title: 'Editar Nota',
+          html: `
+            <input type="number" id="editar-nota-valor" class="form-control" 
+                   min="0" max="20" step="0.5" value="${nota.valor}" placeholder="0-20">
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Salvar',
+          cancelButtonText: 'Cancelar'
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            const novoValor = parseFloat(document.getElementById('editar-nota-valor').value);
+            if (!isNaN(novoValor) && novoValor >= 0 && novoValor <= 20) {
+              await update(ref(db, `notas/${notaId}`), { valor: novoValor });
+              showSuccess('Nota atualizada!');
+            } else {
+              showError('Nota deve ser entre 0 e 20');
+            }
+          }
+        });
+      }
+    };
+
+    window.excluirNota = async function(notaId, alunoNome) {
+      const result = await Swal.fire({
+        title: 'Excluir Nota',
+        html: `Tem certeza que deseja excluir a nota de <strong>${alunoNome}</strong>?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, excluir',
+        cancelButtonText: 'Cancelar'
+      });
+
+      if (result.isConfirmed) {
+        await remove(ref(db, `notas/${notaId}`));
+        showSuccess('Nota excluída!');
+      }
+    };
+
+    // Histórico de Notas
+    function renderHistoricoNotas() {
+      const container = document.getElementById('historico-notas');
+      if (!container) return; // Verificar se o elemento existe
+      
+      const notasProfessor = [];
+
+      if (allNotas) {
+        Object.entries(allNotas).forEach(([id, nota]) => {
+          if (nota && nota.professorId === currentUser.uid) {
+            const aluno = allAlunos[nota.alunoId];
+            const disciplina = allDisciplinas[nota.disciplinaId];
+            if (aluno && disciplina) {
+              notasProfessor.push({
+                id,
+                aluno: aluno.nome,
+                disciplina: disciplina.nome,
+                valor: nota.valor,
+                tipo: nota.tipo,
+                data: nota.data
+              });
+            }
+          }
+        });
+      }
+
+      notasProfessor.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+      if (notasProfessor.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-history"></i><div>Nenhuma nota lançada</div></div>';
+        return;
+      }
+
+      container.innerHTML = notasProfessor.slice(0, 5).map(nota => `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">${nota.aluno} - ${nota.disciplina}</div>
+            <div class="list-item-subtitle">${nota.tipo} • ${new Date(nota.data).toLocaleDateString('pt-BR')}</div>
+          </div>
+          <div class="action-buttons">
+            <span class="list-item-badge">${nota.valor}</span>
+            <button class="btn-action btn-edit" onclick="editarNota('${nota.id}')">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn-action btn-delete" onclick="excluirNota('${nota.id}', '${nota.aluno}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Sistema de Faltas
+    document.getElementById('btnCarregarAlunosFaltas').addEventListener('click', () => {
+      const turmaId = document.getElementById('selectTurmaFaltas').value;
+      const disciplinaId = document.getElementById('selectDisciplinaFaltas').value;
+      const dataAula = document.getElementById('selectDataFaltas').value;
+      
+      if (!turmaId || !disciplinaId || !dataAula) {
+        showError('Selecione a turma, disciplina e data');
+        return;
+      }
+      
+      renderListaChamada(turmaId, disciplinaId, dataAula);
+    });
+
+    function renderListaChamada(turmaId, disciplinaId, dataAula) {
+      const container = document.getElementById('frequencia-container');
+      const tableBody = document.getElementById('alunos-faltas-table');
+      if (!container || !tableBody) return; // Verificar se os elementos existem
+      
+      const alunosDaTurma = [];
+      Object.entries(allAlunos).forEach(([alunoId, aluno]) => {
+        if (aluno && aluno.turma === turmaId && aluno.status === 'Ativo') {
+          alunosDaTurma.push({ id: alunoId, ...aluno });
+        }
+      });
+
+      if (alunosDaTurma.length === 0) {
+        showError('Não há alunos ativos nesta turma');
+        container.style.display = 'none';
+        return;
+      }
+
+      tableBody.innerHTML = alunosDaTurma.map(aluno => {
+        const faltaExistente = buscarFaltaExistente(aluno.id, disciplinaId, dataAula);
+        const faltasMes = contarFaltasMes(aluno.id, disciplinaId);
+        
+        return `
+          <tr>
+            <td>${aluno.nome}</td>
+            <td>
+              <div class="checkbox-container">
+                <div class="checkbox-custom ${faltaExistente ? '' : 'checked'}" data-aluno-id="${aluno.id}">
+                  <i class="fas fa-check" style="${faltaExistente ? 'display: none' : 'display: block'}"></i>
+                </div>
+                <span>Presente</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge ${faltasMes === 0 ? 'badge-success' : faltasMes <= 3 ? 'badge-warning' : 'badge-danger'}">
+                ${faltasMes}
+              </span>
+            </td>
+            <td class="action-buttons">
+              ${faltaExistente ? `
+                <button class="btn-action btn-delete" onclick="excluirFalta('${faltaExistente.id}', '${aluno.nome}')">
+                  <i class="fas fa-trash"></i>
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Adicionar eventos aos checkboxes
+      document.querySelectorAll('.checkbox-custom').forEach(checkbox => {
+        checkbox.addEventListener('click', function() {
+          const icon = this.querySelector('i');
+          if (this.classList.contains('checked')) {
+            this.classList.remove('checked');
+            icon.style.display = 'none';
+          } else {
+            this.classList.add('checked');
+            icon.style.display = 'block';
+          }
+        });
+      });
+
+      // Evento para marcar todos
+      const marcarTodos = document.getElementById('marcar-todos');
+      if (marcarTodos) {
+        marcarTodos.addEventListener('click', function() {
+          const icon = this.querySelector('i');
+          const checkboxes = document.querySelectorAll('.checkbox-custom[data-aluno-id]');
+          
+          if (this.classList.contains('checked')) {
+            this.classList.remove('checked');
+            icon.style.display = 'none';
+            checkboxes.forEach(cb => {
+              cb.classList.remove('checked');
+              cb.querySelector('i').style.display = 'none';
+            });
+          } else {
+            this.classList.add('checked');
+            icon.style.display = 'block';
+            checkboxes.forEach(cb => {
+              cb.classList.add('checked');
+              cb.querySelector('i').style.display = 'block';
+            });
+          }
+        });
+      }
+
+      container.style.display = 'block';
+    }
+
+    function buscarFaltaExistente(alunoId, disciplinaId, data) {
+      if (!allFaltas) return null;
+      
+      for (const [id, falta] of Object.entries(allFaltas)) {
+        if (falta && falta.alunoId === alunoId && falta.disciplinaId === disciplinaId && falta.data === data) {
+          return { id, ...falta };
+        }
+      }
+      return null;
+    }
+
+    function contarFaltasMes(alunoId, disciplinaId) {
+      if (!allFaltas) return 0;
+      
+      const hoje = new Date();
+      const mesAtual = hoje.getMonth();
+      const anoAtual = hoje.getFullYear();
+      
+      let count = 0;
+      Object.values(allFaltas).forEach(falta => {
+        if (falta && falta.alunoId === alunoId && falta.disciplinaId === disciplinaId) {
+          const dataFalta = new Date(falta.data);
+          if (dataFalta.getMonth() === mesAtual && dataFalta.getFullYear() === anoAtual) {
+            count++;
+          }
+        }
+      });
+      
+      return count;
+    }
+
+    document.getElementById('btnSalvarFaltas').addEventListener('click', async () => {
+      const turmaId = document.getElementById('selectTurmaFaltas').value;
+      const disciplinaId = document.getElementById('selectDisciplinaFaltas').value;
+      const dataAula = document.getElementById('selectDataFaltas').value;
+      
+      const frequencias = {};
+
+      document.querySelectorAll('.checkbox-custom[data-aluno-id]').forEach(checkbox => {
+        const alunoId = checkbox.dataset.alunoId;
+        const presente = checkbox.classList.contains('checked');
+        frequencias[alunoId] = presente;
+      });
+
+      try {
+        const timestamp = Date.now();
+        const updates = {};
+        
+        for (const [alunoId, presente] of Object.entries(frequencias)) {
+          if (!presente) {
+            // Marcar falta
+            const faltaId = `falta_${timestamp}_${alunoId}`;
+            updates[`faltas/${faltaId}`] = {
+              alunoId: alunoId,
+              disciplinaId: disciplinaId,
+              turmaId: turmaId,
+              data: dataAula,
+              professorId: currentUser.uid,
+              timestamp: timestamp
+            };
+          } else {
+            // Remover falta se existir
+            const faltaExistente = buscarFaltaExistente(alunoId, disciplinaId, dataAula);
+            if (faltaExistente) {
+              updates[`faltas/${faltaExistente.id}`] = null;
+            }
+          }
+        }
+
+        await update(ref(db), updates);
+        showSuccess('Frequência salva com sucesso!');
+        
+      } catch (error) {
+        showError('Erro ao salvar frequência');
+        console.error(error);
+      }
+    });
+
+    // Histórico de Faltas
+    function renderHistoricoFaltas() {
+      const container = document.getElementById('historico-faltas');
+      if (!container) return; // Verificar se o elemento existe
+      
+      const faltasProfessor = [];
+
+      if (allFaltas) {
+        Object.entries(allFaltas).forEach(([id, falta]) => {
+          if (falta && falta.professorId === currentUser.uid) {
+            const aluno = allAlunos[falta.alunoId];
+            const disciplina = allDisciplinas[falta.disciplinaId];
+            if (aluno && disciplina) {
+              faltasProfessor.push({
+                id,
+                aluno: aluno.nome,
+                disciplina: disciplina.nome,
+                data: falta.data
+              });
+            }
+          }
+        });
+      }
+
+      faltasProfessor.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+      if (faltasProfessor.length === 0) {
+        container.innerHTML = '<div class="loading"><i class="fas fa-history"></i><div>Nenhuma falta registrada</div></div>';
+        return;
+      }
+
+      container.innerHTML = faltasProfessor.slice(0, 5).map(falta => `
+        <div class="list-item">
+          <div class="list-item-content">
+            <div class="list-item-title">${falta.aluno} - ${falta.disciplina}</div>
+            <div class="list-item-subtitle">${new Date(falta.data).toLocaleDateString('pt-BR')}</div>
+          </div>
+          <div class="action-buttons">
+            <span class="badge badge-danger">Falta</span>
+            <button class="btn-action btn-delete" onclick="excluirFalta('${falta.id}', '${falta.aluno}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.excluirFalta = async function(faltaId, alunoNome) {
+      const result = await Swal.fire({
+        title: 'Excluir Falta',
+        html: `Tem certeza que deseja excluir a falta de <strong>${alunoNome}</strong>?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sim, excluir',
+        cancelButtonText: 'Cancelar'
+      });
+
+      if (result.isConfirmed) {
+        await remove(ref(db, `faltas/${faltaId}`));
+        showSuccess('Falta excluída!');
+      }
+    };
+
+    function showError(message) {
+      Swal.fire({
+        title: 'Atenção',
+        text: message,
+        icon: 'warning',
+        confirmButtonText: 'OK',
+        background: '#FFFFFF',
+        confirmButtonColor: '#FF8C00'
+      });
+    }
+
+    function showSuccess(message) {
+      Swal.fire({
+        title: 'Sucesso!',
+        text: message,
+        icon: 'success',
+        confirmButtonText: 'OK',
+        background: '#FFFFFF',
+        confirmButtonColor: '#FF8C00'
+      });
+    }
+
+    // Inicialização
+    document.getElementById('selectDataFaltas').value = new Date().toISOString().split('T')[0];
+    loadProfessorData();
+
+    console.log('Sistema do Professor Mobile carregado!');
+  </script>
+</body>
+</html>

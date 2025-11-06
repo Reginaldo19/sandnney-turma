@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Escolar - Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+    }
+    .login-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      width: 380px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+    .login-card h3 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-weight: 600;
+      color: #333;
+    }
+    .form-label {
+      font-weight: 500;
+      color: #444;
+    }
+    .form-control, .form-select {
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #2575fc;
+      box-shadow: 0 0 0 0.2rem rgba(37,117,252,0.25);
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .btn-primary:hover {
+      transform: scale(1.03);
+      opacity: 0.9;
+    }
+    .toggle-link {
+      text-align: center;
+      margin-top: 15px;
+      color: #2575fc;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <h3><i class="fa-solid fa-graduation-cap text-primary"></i> Sistema Escolar</h3>
+
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" id="email" class="form-control" placeholder="Digite seu email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Senha</label>
+        <input type="password" id="password" class="form-control" placeholder="Digite sua senha" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Tipo de Usuário</label>
+        <select id="tipo" class="form-select" required>
+          <option value="">Selecione...</option>
+          <option value="Admin">Administrador</option>
+          <option value="professores">Professor</option>
+          <option value="alunos">Aluno</option  >
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+    </form>
+
+    <form id="cadastroAdminForm" style="display:none;">
+      <div class="mb-3">
+        <label class="form-label">Nome</label>
+        <input type="text" id="nomeAdmin" class="form-control" placeholder="Nome completo" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" id="emailAdmin" class="form-control" placeholder="Digite o email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Senha</label>
+        <input type="password" id="senhaAdmin" class="form-control" placeholder="Digite a senha" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-user-plus"></i> Cadastrar Admin</button>
+    </form>
+
+    <div class="toggle-link" onclick="toggleForms()">➜ Novo Admin? Clique aqui</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, get, child, push, set } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyDvbWJtQYVi4EFqTfKyZcvierT06J3fAQg",
+  authDomain: "turma-do-sandnney.firebaseapp.com",
+  projectId: "turma-do-sandnney",
+  storageBucket: "turma-do-sandnney.firebasestorage.app",
+  messagingSenderId: "556514649835",
+  appId: "1:556514649835:web:9d6e27e45b274cc2a540ae"
+};
+    
+    
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Alternar entre Login e Cadastro
+    window.toggleForms = () => {
+      const loginForm = document.getElementById("loginForm");
+      const cadastroForm = document.getElementById("cadastroAdminForm");
+      if (loginForm.style.display === "none") {
+        loginForm.style.display = "block";
+        cadastroForm.style.display = "none";
+        document.querySelector(".toggle-link").innerText = "➜ Novo Admin? Clique aqui";
+      } else {
+        loginForm.style.display = "none";
+        cadastroForm.style.display = "block";
+        document.querySelector(".toggle-link").innerText = "➜ Já tem conta? Entrar";
+      }
+    };
+
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const tipo = document.getElementById("tipo").value;
+
+      try {
+        const dbRef = ref(db);
+// A lógica de login deve ser ajustada para ler de 'professores'
+// Exemplo:
+const snapshot = await get(ref(db, `${tipo}`));
+        if (snapshot.exists()) {
+          let users = snapshot.val();
+          let encontrado = false;
+
+          for (let id in users) {
+            if (users[id].email === email && users[id].password === password) {
+              encontrado = true;
+              
+              // **LINHA CORRIGIDA E CRUCIAL**
+              sessionStorage.setItem('currentUser', JSON.stringify({ uid: id, nome: users[id].nome, email: users[id].email, tipo: tipo }));
+              
+              Swal.fire("Login realizado!", `Bem-vindo ${tipo}!`, "success").then(() => {
+                if (tipo === "Admin") window.location.href = "cad.html";
+                if (tipo === "professores") window.location.href = "prof.html";
+                if (tipo === "alunos") window.location.href = "aluno.html";
+              });
+              break;
+            }
+          }
+          if (!encontrado) Swal.fire("Erro", "Credenciais inválidas!", "error");
+        } else {
+          Swal.fire("Erro", "Nenhum usuário cadastrado ainda.", "error");
+        }
+      } catch (err) {
+        Swal.fire("Erro", "Falha no login.", "error");
+        console.error(err);
+      }
+    });
+
+    // CADASTRO ADMIN
+    document.getElementById("cadastroAdminForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nomeAdmin").value.trim();
+      const email = document.getElementById("emailAdmin").value.trim();
+      const senha = document.getElementById("senhaAdmin").value.trim();
+
+      try {
+        const newAdminRef = push(ref(db, "Admin"));
+        await set(newAdminRef, { nome, email, password: senha });
+
+        Swal.fire("Sucesso", "Administrador cadastrado com sucesso!", "success");
+        toggleForms(); // volta pro login
+      } catch (err) {
+        Swal.fire("Erro", "Falha ao cadastrar.", "error");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
